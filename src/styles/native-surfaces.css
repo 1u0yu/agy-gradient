@@ -881,7 +881,7 @@ html[data-ag-grad-active="on"] .agy-card span.text-sm.text-muted-foreground {
 }
 
 /* Native Settings Radio Option Cards (e.g. General -> Interface Layout: Knowledge / Developer) */
-html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile) {
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not([data-ag-grad-own="1"]):not(.ag-grad-set-tile):not(.ag-grad-set-swatch) {
   border-radius: var(--ag-radius-xl, 12px);
   background-color: var(--card);
   background-image: var(--ag-glass-panel);
@@ -890,12 +890,12 @@ html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="r
   transition: background-image var(--ag-motion-fast), border-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), transform var(--ag-motion-fast);
 }
 
-html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile):not([aria-checked="true"]):not([data-disabled]):is(:hover, :focus-visible) {
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not([data-ag-grad-own="1"]):not(.ag-grad-set-tile):not(.ag-grad-set-swatch):not([aria-checked="true"]):not([data-disabled]):is(:hover, :focus-visible) {
   background-image: var(--ag-glass-pill-hover);
   box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
 }
 
-html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile)[aria-checked="true"] {
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not([data-ag-grad-own="1"]):not(.ag-grad-set-tile):not(.ag-grad-set-swatch)[aria-checked="true"] {
   background-color: var(--card);
   background-image: var(--ag-glass-lens-bg);
   border-color: var(--primary, var(--ag-accent));
@@ -1051,7 +1051,7 @@ html[data-ag-grad-active="on"][data-ag-grad-motion="off"] :is(
   [role="dialog"].settings-modal-container::before,
   [role="dialog"].settings-modal-container::after,
   [role="dialog"].settings-modal-container > #agy-gradient-modal-bg-img,
-  [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile),
+  [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not([data-ag-grad-own="1"]):not(.ag-grad-set-tile):not(.ag-grad-set-swatch),
   [data-testid="settings-sidebar"] .agy-field,
   button.agy-select-trigger,
   .agy-card button.agy-button,

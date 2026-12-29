@@ -221,7 +221,7 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [data-testid="settin
 }
 
 /* Native Settings Radio Option Cards (Knowledge Work / Software Engineering, etc.) */
-html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile) {
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not([data-ag-grad-own="1"]):not(.ag-grad-set-tile):not(.ag-grad-set-swatch) {
   background-color: var(--card) !important;
   background-image: var(--ag-glass-panel) !important;
   border: 1px solid var(--card-border) !important;
@@ -231,12 +231,12 @@ html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="r
   --tw-ring-offset-shadow: 0 0 #0000 !important;
 }
 
-html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile):not([aria-checked="true"]):not([data-disabled]):is(:hover, :focus-visible) {
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not([data-ag-grad-own="1"]):not(.ag-grad-set-tile):not(.ag-grad-set-swatch):not([aria-checked="true"]):not([data-disabled]):is(:hover, :focus-visible) {
   background-image: var(--ag-glass-pill-hover) !important;
   box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow) !important;
 }
 
-html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile)[aria-checked="true"] {
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not([data-ag-grad-own="1"]):not(.ag-grad-set-tile):not(.ag-grad-set-swatch)[aria-checked="true"] {
   background-color: var(--card) !important;
   background-image: var(--ag-glass-lens-bg) !important;
   border: 1.5px solid var(--primary, var(--ag-accent)) !important;

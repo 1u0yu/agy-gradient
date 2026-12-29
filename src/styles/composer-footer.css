@@ -260,7 +260,8 @@ html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-foote
 html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="model-selector-trigger"] > span,
 html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="model-selector-trigger"] .truncate {
   min-width: 0;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
