@@ -5,6 +5,14 @@
   "type": "module",
   "license": "MIT",
   "author": "1u0yu",
+  "homepage": "https://github.com/1u0yu/agy-gradient#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/1u0yu/agy-gradient.git"
+  },
+  "bugs": {
+    "url": "https://github.com/1u0yu/agy-gradient/issues"
+  },
   "engines": {
     "node": ">=20"
   },

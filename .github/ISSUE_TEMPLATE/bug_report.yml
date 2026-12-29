@@ -1,0 +1,53 @@
+name: Bug Report · 问题反馈
+description: 反馈显示错位、样式冲突、新版本 Antigravity 兼容性或安装异常
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 简述遇到的问题和预期表现（最好附上局部截图，注意遮挡个人账号或隐私对话）。
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: antigravity_version
+    attributes:
+      label: Antigravity Desktop 版本
+      placeholder: 例如 2.43.1
+    validations:
+      required: true
+  - type: input
+    id: plugin_version
+    attributes:
+      label: AGY Gradient 版本
+      placeholder: 例如 0.2.0
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 自检输出（可选）
+      description: 请运行 `node bin/agy-gradient.mjs doctor` 或 `npm run probe:host` 并将输出粘贴到下方。
+      render: text
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true

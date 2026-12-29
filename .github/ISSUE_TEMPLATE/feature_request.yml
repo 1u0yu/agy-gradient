@@ -1,0 +1,23 @@
+name: Feature Request · 功能与配色建议
+description: 提交新的纯 CSS 渐变预设、原生界面适配建议或交互改进
+labels: [enhancement]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 建议内容
+      description: 描述你希望新增的功能、渐变色标或需要适配的 Antigravity 原生界面区域。
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 使用场景
+      description: 为什么需要这个改动？它能解决什么体验问题？
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: 设计红线确认
+      options:
+        - label: 该需求不需要修改 Antigravity.exe / app.asar / config.json，也不引入外网请求或内置图片包体
+          required: true

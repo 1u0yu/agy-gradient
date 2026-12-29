@@ -5,8 +5,19 @@
 <h1 align="center">AGY Gradient</h1>
 
 <p align="center">
+  <a href="https://github.com/1u0yu/agy-gradient/actions/workflows/ci.yml"><img src="https://github.com/1u0yu/agy-gradient/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/1u0yu/agy-gradient/releases"><img src="https://img.shields.io/github/v/release/1u0yu/agy-gradient?display_name=tag&sort=semver" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white" alt="Node >= 20" />
+</p>
+
+<p align="center">
   面向 <strong>Google Antigravity Desktop</strong> 的轻量级棱镜液态玻璃（Prism Liquid Glass）与纯 CSS 极光渐变美化插件。<br />
-  <strong>零改包（不碰 <code>app.asar</code>）· 零外网请求 · 零图片壁纸包体 · 原生侧栏实时调色 · 单行融合输入栏</strong>
+  <strong>零改包（不碰 <code>app.asar</code>）· 零外网请求 · 零内置图片包体 · 原生设置无缝嵌入 · 单行融合输入栏</strong>
+</p>
+
+<p align="center">
+  <em>Lightweight Prism Liquid Glass &amp; pure-CSS mesh gradient plugin for Google Antigravity Desktop — zero <code>app.asar</code> patching, zero external network requests, zero bundled images. <a href="#english">English overview ↓</a></em>
 </p>
 
 ---
@@ -16,10 +27,10 @@
 - **棱镜流光液态玻璃（Prism Liquid Glass）**：四层光学 `inset` 折射高光与冷中性浅/深色表面，自动随 Antigravity 原生浅色 / 深色主题联动，正文与强调色均满足 WCAG 2.1 AA 对比度（`>= 4.5:1`）。
 - **纯 CSS 渐变引擎 + 本机自定义壁纸（零内置图片、零渐变模糊）**：
   - 内置 **12 款**浅/深双模式自适应渐变（极光霓彩、冰川蔚蓝、暮霞柔紫、薄荷晨露、星曜深海、落日橘海、樱吹雪雾、森屿秘境、流金琥珀、赛博霓虹、蔚蓝海岸、水墨微光）；
-  - 支持 **2–3 色自定义渐变工坊**（弥散 `mesh` / 线性 `linear` / 径向 `radial`、`0–360°` 角度、透明度与阅读压暗滑块）；
-  - 支持用户**上传本地自定义壁纸**（PNG / JPEG / WebP，最大 `8 MiB`，经文件头魔数校验后仅存放在本机 Sidecar 数据目录，绝不打包自带图片、绝不联网上传；壁纸模式额外提供 `0–32px` 背景模糊滑块）；
+  - 支持 **2–3 色自定义渐变工坊与保存搭配**（弥散 `mesh` / 线性 `linear` / 径向 `radial`、`0–360°` 角度、透明度与阅读压暗滑块；支持将自定义渐变命名保存为最多 **12 组**独立预设并一键切换或删除）；
+  - 支持用户**上传本地自定义壁纸与自动取色配色**（PNG / JPEG / WebP，最大 `8 MiB`，经文件头魔数校验后仅存放在本机 Sidecar 数据目录，绝不打包自带图片、绝不联网上传；本地画布自动提取壁纸左右主色实时匹配棱镜玻璃折射光效，黑白/灰图自动兜底通用中性银晶玻璃，并提供 `0–32px` 背景模糊滑块）；
   - Windows 下保持**零 `backdrop-filter`**，纯 CSS 渐变零全屏模糊，兼顾 60/120/165Hz 高刷滚动流畅度。
-- **全套 Antigravity 原生界面统一棱镜玻璃化**：覆盖原生欢迎页、顶部栏与面包屑、虚拟化侧栏与粘性分组头、对话气泡与代码块、消息底部操作按钮（复制 / Fork / 赞 / 踩 / 撤销，保留原生时间戳）、原生模型选择器、原生上下文占用指示器、原生右侧分屏/概览面板（含最大化与小屏悬浮防透字重叠修复）、原生设置页内部全套控件（分段开关、下拉胶囊、色值输入框、侧栏搜索框）与插件页、以及各类浮层菜单。
+- **全套 Antigravity 原生界面统一棱镜玻璃化**：覆盖原生欢迎页、顶部栏与面包屑、虚拟化侧栏与分组头/图标按钮、对话气泡与代码块、文件变更栏与审查胶囊、消息底部操作按钮（复制 / Fork / 赞 / 踩 / 撤销，保留原生时间戳）、原生模型选择器、原生上下文占用指示器、麦克风/语音/停止按钮、原生右侧分屏/概览面板（含最大化无透字与侧栏开关零闪白）、与主题融合的原生设置弹窗（含常规界面布局卡片、分段开关、下拉胶囊、色值输入框、侧栏搜索框）、插件页以及所有浮层菜单与悬停提示条（Tooltip）。
 - **单行融合液态玻璃输入栏（可独立开关）**：零修改 React DOM，将「`+ 添加上下文`」「模型选择」「权限档位（极速）」「上下文环」「语音/发送」排成清爽单行，并随窗口宽度分 4 档自动平滑压缩不换行。
 - **原生「设置 → 外观」内嵌卡片 + 侧栏双向同步**：直接在 Antigravity 原生 **设置 → 外观** 页面嵌入「背景与液态玻璃」功能块（切换纯色 / 12 款渐变 / 自定义渐变 / 自定义壁纸、滑块、强调色、圆角、单行输入栏等），同时保留右侧 **AGY Gradient** 侧栏面板，两处修改通过本地回环桥接实时同步持久化；禁用或卸载插件时自动无损撤回所有样式。
 
@@ -46,7 +57,7 @@
 ### Windows（PowerShell）
 
 ```powershell
-git clone <仓库地址> agy-gradient
+git clone https://github.com/1u0yu/agy-gradient.git
 cd agy-gradient
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```
@@ -59,7 +70,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ### macOS / Linux
 
 ```bash
-git clone <仓库地址> agy-gradient
+git clone https://github.com/1u0yu/agy-gradient.git
 cd agy-gradient
 bash ./scripts/install.sh
 ```
@@ -122,3 +133,19 @@ agy-gradient/
 
 - 本项目基于 **MIT License** 开源，详见 [LICENSE](LICENSE)。
 - 棱镜液态玻璃色板与部分 CSS 架构灵感源自 [AGY Studio / Anti-Claude](LICENSE)（MIT License）。
+
+---
+
+<a id="english"></a>
+
+## English Overview
+
+**AGY Gradient** is a zero-dependency, local-only Prism Liquid Glass & pure-CSS adaptive mesh gradient UI plugin for **Google Antigravity Desktop**.
+
+- **Zero `app.asar` patching & zero external network traffic**: never modifies `Antigravity.exe`, `Antigravity.app`, `app.asar`, `config.json`, or official built-in plugins; never reads conversations, SQLite databases, or OAuth credentials.
+- **Pure-CSS Gradients + Local Custom Wallpaper**: 12 curated Light/Dark adaptive mesh gradients, 2–3 stop custom gradient studio with up to 12 saved custom presets, plus optional user-uploaded local wallpaper (`<= 8 MiB` PNG/JPEG/WebP, magic-byte validated) with automatic on-device canvas palette extraction for harmonious Prism Liquid Glass rims (and universal silver-crystal fallback for monochrome images).
+- **Native Integration & Performance**: embeds directly into native **Settings → Appearance** alongside the native Aux Pane studio, includes an optional single-row merged Liquid Glass composer bar, and keeps **zero `backdrop-filter`** on Windows for smooth 60/120/165Hz scrolling.
+- **Quick Start** (Node.js >= 20):
+  - Windows: `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1`
+  - macOS / Linux: `bash ./scripts/install.sh`
+  - Launch via the created dedicated `Antigravity (AGY Gradient)` shortcut (`--remote-debugging-port=0`) and enable **AGY Gradient** in Antigravity Plugins. Launch via the official shortcut or run `scripts/uninstall.*` anytime to return 100% to stock UI.
