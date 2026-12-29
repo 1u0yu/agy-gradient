@@ -50,9 +50,10 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] .agy-sheet[data-side
   pointer-events: none !important;
 }
 
-/* High-opacity drawer backing during three-layer split slide transition */
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [data-split-root="true"][data-split-transition] [data-side-panel-body] {
-  background-color: var(--ag-wp-drawer) !important;
+/* Clip sliding fill pane cleanly at the moving sash edge during split transitions:
+   prevents both text bleed-through AND opaque white/dark flash on translucent sidebars */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [data-split-root="true"][data-split-transition] > [data-split-fill-edge] {
+  clip-path: inset(0%) !important;
 }
 
 /* --- 2. Composer Shell Prism Liquid Glass & Transparent Inner Card --- */
