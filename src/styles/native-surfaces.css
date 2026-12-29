@@ -182,7 +182,12 @@ html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-
   background-image: var(--ag-glass-pill-hover);
 }
 
-html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a).agy-button-icon):not(:disabled):is(:hover, :focus-visible) {
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a):is(.agy-button-icon, .agy-button-icon-sm, .agy-button-icon-lg)):not(:disabled) {
+  border-radius: 999px;
+  transition: background-color var(--ag-motion-fast), background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a):is(.agy-button-icon, .agy-button-icon-sm, .agy-button-icon-lg)):not(:disabled):is(:hover, :focus-visible) {
   background-color: transparent;
   background-image: var(--ag-glass-pill-hover);
   color: var(--foreground, var(--ag-ink));
@@ -193,7 +198,7 @@ html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body .bg-sidebar [data
   box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.11);
 }
 
-html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a).agy-button-icon):not(:disabled):is(:hover, :focus-visible) {
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a):is(.agy-button-icon, .agy-button-icon-sm, .agy-button-icon-lg)):not(:disabled):is(:hover, :focus-visible) {
   box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
@@ -602,6 +607,42 @@ html[data-ag-grad-active="on"] [data-testid="tool-group-collapsible"][aria-expan
 
 html[data-ag-grad-active="on"] [data-testid="tool-group-collapsible"][aria-expanded="true"] + div > div > div + div {
   border-top: 1px solid var(--border);
+}
+
+/* Changed Files Summary Card & Review Button (Prism Liquid Glass) */
+html[data-ag-grad-active="on"] .files-changed-header {
+  border-radius: var(--ag-radius-xl, 12px);
+  background-color: var(--ag-wp-card, var(--card));
+  background-image: var(--ag-glass-panel);
+  border-color: var(--card-border);
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), border-color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] .files-changed-header:is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+html[data-ag-grad-active="on"] :is(button[data-testid="changed-files-card-review"], button.review-button) {
+  border-radius: 999px;
+  padding-inline: 10px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-pill-shadow);
+  color: var(--foreground, var(--ag-ink));
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast), transform var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is(button[data-testid="changed-files-card-review"], button.review-button):not(:disabled):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+  color: var(--foreground, var(--ag-ink));
+}
+
+html[data-ag-grad-active="on"] :is(button[data-testid="changed-files-card-review"], button.review-button):active {
+  transform: scale(0.97);
 }
 
 /* Message Action Toolbar Buttons (AI & User action bars only; timestamps left untouched) */
@@ -1035,6 +1076,17 @@ html[data-ag-grad-active="on"] :is([role="menu"], [role="listbox"]:not([data-men
   background-image: var(--ag-glass-pill-bg);
 }
 
+/* Floating Compact Tooltips (Prism Liquid Glass Pill) */
+html[data-ag-grad-active="on"] :is([role="tooltip"].compact-tooltip, .compact-tooltip[role="tooltip"]) {
+  border-radius: 999px;
+  padding: 4px 10px;
+  border-color: transparent;
+  background-color: var(--ag-wp-floating, var(--card));
+  background-image: var(--ag-glass-lens-bg);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+  color: var(--foreground, var(--ag-ink));
+}
+
 /* --- 9. Motion Off Safeguard --- */
 html[data-ag-grad-active="on"][data-ag-grad-motion="off"] :is(
   [data-testid="sidebar-navigation-items"] :is(a, button),
@@ -1045,6 +1097,9 @@ html[data-ag-grad-active="on"][data-ag-grad-motion="off"] :is(
   [data-testid^="overview-panel-row-"],
   [data-testid="overview-panel-customize-trigger"],
   [data-testid="side-panel-tab-strip-scroller"] :is(button, a, [role="tab"]),
+  .files-changed-header,
+  button[data-testid="changed-files-card-review"],
+  button.review-button,
   [data-testid="conversation-view"] button.agy-button.agy-button-icon,
   [data-testid="conversation-view"] button[data-testid="revert-button"],
   [data-testid="conversation-view"] button[data-tooltip-id^="copy-user-message-"],

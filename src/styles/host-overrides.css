@@ -315,7 +315,73 @@ html[data-ag-grad-active="on"] button[role="switch"] > span {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(0, 0, 0, 0.26), 0 0 0 0.5px rgba(15, 23, 42, 0.08) !important;
 }
 
-/* Message Action Toolbar Buttons Prism Liquid Glass hover (beats Tailwind hover:bg-secondary) */
+/* Message Action Toolbar Buttons, Changed-Files Card/Review, Sidebar Icon Buttons, Composer Mic & Tooltips (beats Tailwind hover:bg-secondary / bg-muted / hover:bg-sidebar-secondary) */
+html[data-ag-grad-active="on"] .files-changed-header {
+  background-color: var(--ag-wp-card, var(--card)) !important;
+  background-image: var(--ag-glass-panel) !important;
+  border-color: var(--card-border) !important;
+  border-radius: var(--ag-radius-xl, 12px) !important;
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm) !important;
+}
+
+html[data-ag-grad-active="on"] .files-changed-header:is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover) !important;
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow) !important;
+}
+
+html[data-ag-grad-active="on"] :is(button[data-testid="changed-files-card-review"], button.review-button) {
+  background-color: transparent !important;
+  background-image: var(--ag-glass-pill-bg) !important;
+  border-color: transparent !important;
+  border-radius: 999px !important;
+  box-shadow: var(--ag-glass-pill-shadow) !important;
+  color: var(--foreground, var(--ag-ink)) !important;
+}
+
+html[data-ag-grad-active="on"] :is(button[data-testid="changed-files-card-review"], button.review-button):not(:disabled):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover) !important;
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow) !important;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a):is(.agy-button-icon, .agy-button-icon-sm, .agy-button-icon-lg)):not(:disabled):is(:hover, :focus-visible) {
+  border-radius: 999px !important;
+  background-color: transparent !important;
+  background-image: var(--ag-glass-pill-hover) !important;
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14)) !important;
+  color: var(--foreground, var(--ag-ink)) !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a):is(.agy-button-icon, .agy-button-icon-sm, .agy-button-icon-lg)):not(:disabled):is(:hover, :focus-visible) {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-tooltip-id="input-send-button-record-tooltip"], button[data-testid="voice-start-button"]):not(:disabled):is(:hover, :focus-visible) {
+  background-color: transparent !important;
+  background-image: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover)) !important;
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow) !important;
+  color: var(--foreground, var(--ag-ink)) !important;
+}
+
+html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-testid="input-cancel-button"], button.agy-stop-button) {
+  background-color: transparent !important;
+  background-image: var(--ag-glass-pill-bg) !important;
+  box-shadow: var(--ag-glass-pill-shadow) !important;
+}
+
+html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-testid="input-cancel-button"], button.agy-stop-button):not(:disabled):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover) !important;
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow) !important;
+}
+
+html[data-ag-grad-active="on"] :is([role="tooltip"].compact-tooltip, .compact-tooltip[role="tooltip"]) {
+  border-radius: 999px !important;
+  border-color: transparent !important;
+  background-color: var(--ag-wp-floating, var(--card)) !important;
+  background-image: var(--ag-glass-lens-bg) !important;
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow) !important;
+  color: var(--foreground, var(--ag-ink)) !important;
+}
+
 html[data-ag-grad-active="on"] [data-testid="conversation-view"] :is(
   button.agy-button.agy-button-icon,
   button[data-testid="revert-button"],

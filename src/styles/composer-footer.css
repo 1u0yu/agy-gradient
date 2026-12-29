@@ -97,15 +97,44 @@ html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agen
   stroke: #0D0D11;
 }
 
-/* Native Model / Permissions / Context triggers get Prism Liquid Glass hover even when single-row is off */
-html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-testid="model-selector-trigger"], button[data-testid="permissions-selector-trigger"], button[data-testid="context-usage-indicator"]) {
+/* Native Model / Permissions / Context / Mic triggers get Prism Liquid Glass hover even when single-row is off */
+html[data-ag-grad-active="on"] .agy-composer-footer :is(
+  button[data-testid="model-selector-trigger"],
+  button[data-testid="permissions-selector-trigger"],
+  button[data-testid="context-usage-indicator"],
+  button[data-tooltip-id="input-send-button-record-tooltip"],
+  button[data-testid="voice-start-button"]
+) {
   border-radius: 999px;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-image 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-testid="model-selector-trigger"], button[data-testid="permissions-selector-trigger"], button[data-testid="context-usage-indicator"]):is(:hover, :focus-visible, [aria-expanded="true"], [data-popup-open]) {
+html[data-ag-grad-active="on"] .agy-composer-footer :is(
+  button[data-testid="model-selector-trigger"],
+  button[data-testid="permissions-selector-trigger"],
+  button[data-testid="context-usage-indicator"],
+  button[data-tooltip-id="input-send-button-record-tooltip"],
+  button[data-testid="voice-start-button"]
+):not(:disabled):is(:hover, :focus-visible, [aria-expanded="true"], [data-popup-open]) {
   color: var(--foreground, var(--ag-ink));
-  background: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  background-color: transparent;
+  background-image: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+html[data-ag-grad-active="on"] .agy-composer-footer button[data-tooltip-id="input-send-button-record-tooltip"]:active {
+  transform: scale(0.95);
+}
+
+/* Cancel/Stop button glass circle parity */
+html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-testid="input-cancel-button"], button.agy-stop-button) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-pill-shadow);
+}
+
+html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-testid="input-cancel-button"], button.agy-stop-button):not(:disabled):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover);
   box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
 }
 
