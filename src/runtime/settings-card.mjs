@@ -27,6 +27,7 @@ import {
 
 const SETTINGS_CARD_DEBOUNCE_MS = 100;
 const SETTINGS_CARD_DIALOG_SELECTOR = '[role="dialog"].settings-modal-container';
+const SETTINGS_MODAL_BG_IMG_ID = 'agy-gradient-modal-bg-img';
 const SETTINGS_CARD_SIDEBAR_SELECTOR = '[data-testid="settings-sidebar"]';
 const SETTINGS_CARD_THEME_TOGGLE_SELECTOR = 'button[data-testid="theme-code-preview-toggle"]';
 const SETTINGS_CARD_IGNORE_SELECTOR =
@@ -1054,6 +1055,7 @@ export function createSettingsCardController({
       };
     }
 
+    syncModalBackdropImg();
     if (!ui) return;
 
     currentLang = scDetectLang(d);
@@ -1273,8 +1275,49 @@ export function createSettingsCardController({
     }
   }
 
+  function syncModalBackdropImg() {
+    if (!d) return;
+    const modal = d.querySelector?.(SETTINGS_CARD_DIALOG_SELECTOR);
+    const existingImg = d.getElementById?.(SETTINGS_MODAL_BG_IMG_ID);
+    const shouldShow = Boolean(
+      active &&
+        !disposed &&
+        modal &&
+        currentPrefs.enabled &&
+        currentPrefs.gradient === CUSTOM_WALLPAPER_ID &&
+        currentMeta.hasCustomWallpaper &&
+        currentMeta.customWallpaperDataUrl
+    );
+
+    if (!shouldShow) {
+      if (existingImg && typeof existingImg.remove === 'function') {
+        existingImg.remove();
+      }
+      return;
+    }
+
+    let img = existingImg;
+    if (!img) {
+      img = scCreateEl(d, 'img', 'ag-grad-modal-bg-img');
+      img.setAttribute('id', SETTINGS_MODAL_BG_IMG_ID);
+      img.setAttribute('alt', '');
+      img.setAttribute('aria-hidden', 'true');
+    }
+    if (img.getAttribute('src') !== currentMeta.customWallpaperDataUrl) {
+      img.setAttribute('src', currentMeta.customWallpaperDataUrl);
+    }
+    if (img.parentNode !== modal) {
+      if (modal.firstChild && typeof modal.insertBefore === 'function') {
+        modal.insertBefore(img, modal.firstChild);
+      } else if (typeof modal.appendChild === 'function') {
+        modal.appendChild(img);
+      }
+    }
+  }
+
   function mountOrSync() {
     if (!active || disposed || !d) return;
+    syncModalBackdropImg();
     const anchor = scFindAnchor(d);
     if (!anchor) {
       if (sectionEl && sectionEl.parentNode) {
@@ -1357,6 +1400,10 @@ export function createSettingsCardController({
   }
 
   function removeMountedSection() {
+    const existingBgImg = d?.getElementById?.(SETTINGS_MODAL_BG_IMG_ID);
+    if (existingBgImg && typeof existingBgImg.remove === 'function') {
+      existingBgImg.remove();
+    }
     if (sectionEl && typeof sectionEl.remove === 'function') {
       sectionEl.remove();
     }

@@ -691,14 +691,82 @@ html[data-ag-grad-active="on"] [data-mention-menu] [role="option"]:is([aria-sele
 }
 
 /* --- 7. Native Settings & Plugins Pages --- */
-/* Settings Modal Canvas under Active Wallpaper */
+/* Settings Modal Canvas Unified with Active Gradient / Custom Wallpaper Theme
+   (100% opaque theme base eliminates underlying chat bleed-through while matching main canvas 1:1) */
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container {
+  box-shadow: var(--ag-glass-rim), var(--ag-glass-shadow), 0 24px 64px -16px rgba(15, 23, 42, 0.24);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [role="dialog"].settings-modal-container {
+  box-shadow: var(--ag-glass-rim), var(--ag-glass-shadow), 0 28px 72px -16px rgba(0, 0, 0, 0.68);
+}
+
 html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [role="dialog"].settings-modal-container {
-  --background: var(--ag-wp-drawer);
-  --color-background: var(--ag-wp-drawer);
-  --content: var(--ag-wp-drawer);
+  --background: var(--ag-wp-bg);
+  --color-background: var(--ag-wp-bg);
+  --content: transparent;
   --card: var(--ag-wp-card);
   --color-card: var(--ag-wp-card);
-  background-color: var(--ag-wp-drawer);
+  background-color: var(--ag-wp-base);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [role="dialog"].settings-modal-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--ag-wp-opacity, 0.50);
+  display: none;
+  transition: opacity var(--ag-motion-base, 160ms ease);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"] [role="dialog"].settings-modal-container::before,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-wp-mode="custom"]) [role="dialog"].settings-modal-container::before {
+  display: block;
+  background: var(--ag-grad-bg-light);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-theme="dark"] [role="dialog"].settings-modal-container::before,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-wp-mode="custom"])[data-ag-grad-theme="dark"] [role="dialog"].settings-modal-container::before {
+  background: var(--ag-grad-bg-dark);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [role="dialog"].settings-modal-container > #agy-gradient-modal-bg-img {
+  position: absolute;
+  inset: -36px;
+  z-index: 0;
+  width: calc(100% + 72px);
+  height: calc(100% + 72px);
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  opacity: var(--ag-wp-opacity, 0.50);
+  filter: blur(var(--ag-wp-blur, 8px));
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--ag-motion-base, 160ms ease), filter var(--ag-motion-base, 160ms ease);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [role="dialog"].settings-modal-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-color: rgba(
+    var(--ag-wp-scrim-rgb, 248, 251, 255),
+    clamp(0, var(--ag-wp-dim, 0.30), 0.85)
+  );
+  transition: background-color var(--ag-motion-base, 160ms ease);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [role="dialog"].settings-modal-container > div {
+  position: relative;
+  z-index: 1;
 }
 
 html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] {
@@ -810,6 +878,28 @@ html[data-ag-grad-active="on"] .agy-card span.text-sm.text-muted-foreground {
   font-weight: 400;
   line-height: 1.48;
   color: var(--muted-foreground);
+}
+
+/* Native Settings Radio Option Cards (e.g. General -> Interface Layout: Knowledge / Developer) */
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile) {
+  border-radius: var(--ag-radius-xl, 12px);
+  background-color: var(--card);
+  background-image: var(--ag-glass-panel);
+  border-color: var(--card-border);
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+  transition: background-image var(--ag-motion-fast), border-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), transform var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile):not([aria-checked="true"]):not([data-disabled]):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile)[aria-checked="true"] {
+  background-color: var(--card);
+  background-image: var(--ag-glass-lens-bg);
+  border-color: var(--primary, var(--ag-accent));
+  box-shadow: var(--ag-glass-lens-rim), 0 0 0 2px var(--ag-accent-soft), var(--ag-glass-lens-shadow);
 }
 
 /* Native Settings Select Triggers, Action Buttons, Segmented Controls & Recessed Fields */
@@ -958,6 +1048,10 @@ html[data-ag-grad-active="on"][data-ag-grad-motion="off"] :is(
   [data-testid="conversation-view"] button.agy-button.agy-button-icon,
   [data-testid="conversation-view"] button[data-testid="revert-button"],
   [data-testid="conversation-view"] button[data-tooltip-id^="copy-user-message-"],
+  [role="dialog"].settings-modal-container::before,
+  [role="dialog"].settings-modal-container::after,
+  [role="dialog"].settings-modal-container > #agy-gradient-modal-bg-img,
+  [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile),
   [data-testid="settings-sidebar"] .agy-field,
   button.agy-select-trigger,
   .agy-card button.agy-button,

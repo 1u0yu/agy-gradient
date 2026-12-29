@@ -212,8 +212,35 @@ html[data-ag-grad-active="on"]:not([data-ag-grad-wallpaper="on"])[data-ag-grad-t
   background-color: #111114 !important;
 }
 
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [role="dialog"].settings-modal-container {
+  background-color: var(--ag-wp-base) !important;
+}
+
 html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [data-testid="settings-sidebar"] {
   background-color: var(--ag-wp-sidebar) !important;
+}
+
+/* Native Settings Radio Option Cards (Knowledge Work / Software Engineering, etc.) */
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile) {
+  background-color: var(--card) !important;
+  background-image: var(--ag-glass-panel) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--ag-radius-xl, 12px) !important;
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm) !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile):not([aria-checked="true"]):not([data-disabled]):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover) !important;
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow) !important;
+}
+
+html[data-ag-grad-active="on"] [role="dialog"].settings-modal-container [role="radiogroup"] > [role="radio"]:not(.ag-grad-set-tile)[aria-checked="true"] {
+  background-color: var(--card) !important;
+  background-image: var(--ag-glass-lens-bg) !important;
+  border: 1.5px solid var(--primary, var(--ag-accent)) !important;
+  box-shadow: var(--ag-glass-lens-rim), 0 0 0 2px var(--ag-accent-soft), var(--ag-glass-lens-shadow) !important;
 }
 
 /* Native Settings Prism Liquid Glass controls (beats host body[data-agy-theme] & Tailwind utilities) */
