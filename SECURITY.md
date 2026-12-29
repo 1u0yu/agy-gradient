@@ -8,7 +8,7 @@
 2. **仅使用本机回环（`127.0.0.1`）**：Sidecar HTTP 服务与 CDP 附着均严格限制在 `127.0.0.1`，绝不绑定 `0.0.0.0` 或监听局域网端口。
 3. **严格宿主身份核验**：附着前校验 Antigravity 渲染进程的不可配置冻结 `window.electronNative` 对象，绝不向外部网页、DevTools 或无关进程注入脚本。
 4. **纯 DOM 零 `innerHTML`**：主窗口运行时与侧栏面板均不使用 `innerHTML`、`outerHTML`、`insertAdjacentHTML` 或动态代码执行。
-5. **零外联、零自更新、零遥测**：不联网检查更新、不下载远程资源、不读取 SQLite 或会话记录，仅持久化你本机的外观偏好 `prefs.json`。
+5. **零外联、零自更新、零遥测**：不联网检查更新、不下载远程资源、不读取 SQLite 或会话记录，仅在本机 Sidecar 数据目录持久化你的外观偏好 `prefs.json` 及你主动上传的本地自定义壁纸（严格限制 PNG / JPEG / WebP、文件头魔数校验、`<= 8 MiB`）。
 
 ### 关于 `--remote-debugging-port=0` 的说明
 

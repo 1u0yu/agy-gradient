@@ -8,7 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLUGIN_VERSION } from '../shared/constants.mjs';
-import { GRADIENT_CATALOG } from '../shared/gradients.mjs';
+import { CUSTOM_WALLPAPER_ID, GRADIENT_CATALOG } from '../shared/gradients.mjs';
 import {
   ACCENT_CATALOG,
   CJK_SCALE_CATALOG,
@@ -18,6 +18,7 @@ import {
 
 const BIND_HOST = '127.0.0.1';
 const MAX_JSON_BODY_BYTES = 64 * 1024;
+const MAX_WALLPAPER_BODY_BYTES = 12 * 1024 * 1024;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -204,6 +205,7 @@ export async function createSidecarServer({
   port = 0,
   token = '',
   prefsStore,
+  wallpaperStore,
   cdpManager,
   panelDir = path.join(REPO_ROOT, 'src', 'panel'),
   sharedDir = path.join(REPO_ROOT, 'src', 'shared'),
@@ -230,6 +232,38 @@ export async function createSidecarServer({
     motions: MOTION_CATALOG,
     cjkScales: CJK_SCALE_CATALOG,
   });
+
+  const getWallpaperState = () => {
+    if (!wallpaperStore) return { hasCustom: false, dataUrl: '' };
+    const info = typeof wallpaperStore.getInfo === 'function' ? wallpaperStore.getInfo() : null;
+    const dataUrl = typeof wallpaperStore.getDataUrl === 'function' ? wallpaperStore.getDataUrl() : '';
+    const hasCustom = Boolean(info ? info.hasCustom : dataUrl);
+    return { hasCustom, dataUrl: hasCustom ? dataUrl : '' };
+  };
+
+  const handleClearWallpaper = async (res) => {
+    if (!wallpaperStore || typeof wallpaperStore.clear !== 'function') {
+      sendJson(res, 501, { ok: false, error: 'wallpaper_store_unavailable' });
+      return;
+    }
+    try {
+      wallpaperStore.clear();
+      let prefs = prefsStore.get();
+      if (prefs.gradient === CUSTOM_WALLPAPER_ID) {
+        prefs = prefsStore.update({ gradient: 'grad-aurora' });
+      }
+      await cdpManager?.pushWallpaper?.({ hasCustom: false, dataUrl: '' });
+      await cdpManager?.pushPrefs?.(prefs);
+      sendJson(res, 200, {
+        ok: true,
+        prefs,
+        wallpaper: { hasCustom: false, dataUrl: '' },
+        status: cdpManager.getStatus(),
+      });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: err?.message || 'internal_error' });
+    }
+  };
 
   const validateToken = (req, url) => {
     if (!expectedToken) return true;
@@ -310,12 +344,74 @@ export async function createSidecarServer({
           version: PLUGIN_VERSION,
           platform,
           prefs: prefsStore.get(),
+          wallpaper: getWallpaperState(),
           status: cdpManager.getStatus(),
           catalogs,
         });
       } catch (err) {
         sendJson(res, 500, { ok: false, error: err?.message || 'internal_error' });
       }
+      return;
+    }
+
+    if (pathname === '/api/wallpaper') {
+      if (method === 'DELETE') {
+        await handleClearWallpaper(res);
+        return;
+      }
+      if (method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: 'method_not_allowed' });
+        return;
+      }
+      if (!wallpaperStore || typeof wallpaperStore.saveFromDataUrl !== 'function') {
+        sendJson(res, 501, { ok: false, error: 'wallpaper_store_unavailable' });
+        return;
+      }
+      let body;
+      try {
+        body = await readJsonBody(req, MAX_WALLPAPER_BODY_BYTES);
+      } catch (err) {
+        sendJson(res, err?.statusCode || 400, { ok: false, error: err?.message || 'invalid_json' });
+        return;
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.dataUrl !== 'string') {
+        sendJson(res, 400, { ok: false, error: 'invalid_payload' });
+        return;
+      }
+      try {
+        const saved = wallpaperStore.saveFromDataUrl(body.dataUrl);
+        if (!saved.ok) {
+          const statusCode = saved.error === 'image_too_large' ? 413 : 400;
+          sendJson(res, statusCode, { ok: false, error: saved.error || 'invalid_wallpaper' });
+          return;
+        }
+        const prefs = prefsStore.update({ gradient: CUSTOM_WALLPAPER_ID });
+        await cdpManager?.pushWallpaper?.({ hasCustom: true, dataUrl: saved.dataUrl });
+        await cdpManager?.pushPrefs?.(prefs);
+        sendJson(res, 200, {
+          ok: true,
+          prefs,
+          wallpaper: { hasCustom: true, dataUrl: saved.dataUrl },
+          status: cdpManager.getStatus(),
+        });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, error: err?.message || 'internal_error' });
+      }
+      return;
+    }
+
+    if (pathname === '/api/wallpaper/clear') {
+      if (method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: 'method_not_allowed' });
+        return;
+      }
+      try {
+        await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, err?.statusCode || 400, { ok: false, error: err?.message || 'invalid_json' });
+        return;
+      }
+      await handleClearWallpaper(res);
       return;
     }
 

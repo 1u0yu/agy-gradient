@@ -99,7 +99,7 @@ test('CSS invariants: zero :has(), zero 100dvh, !important confined to host-over
   const styleFiles = listFiles(path.join(ROOT, 'src', 'styles'), ['.css']);
   const panelCss = path.join(ROOT, 'src', 'panel', 'panel.css');
   const distCss = path.join(ROOT, 'dist', 'agy-gradient.css');
-  assert.equal(styleFiles.length, 5);
+  assert.equal(styleFiles.length, 6);
   assert.ok(fs.existsSync(distCss), 'dist/agy-gradient.css must exist');
 
   for (const file of [...styleFiles, panelCss, distCss]) {

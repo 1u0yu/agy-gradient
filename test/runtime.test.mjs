@@ -255,12 +255,25 @@ test('installRuntime applies Prism Liquid Glass, single-row footer tiers, and te
   assert.equal(st.platform, 'win32');
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.ACTIVE), 'on');
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.WALLPAPER), 'on');
+  assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.WALLPAPER_MODE), 'gradient');
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.GRADIENT_ID), 'grad-aurora');
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.ACCENT), 'indigo');
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.SINGLE_ROW), 'on');
   assert.ok(env.doc.getElementById(DOM_IDS.BG));
+  assert.ok(env.doc.getElementById(DOM_IDS.BG_IMG));
   assert.ok(env.doc.getElementById(DOM_IDS.SCRIM));
   assert.equal(env.doc.getElementById(DOM_IDS.STYLE).textContent, '/* test-css */');
+
+  // Switch to custom image wallpaper -> sets wp-mode="custom", blur var, and img src
+  const sampleDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  api.setWallpaper({ hasCustom: true, dataUrl: sampleDataUrl });
+  api.applyPrefs({ gradient: 'custom-image', blur: 12 });
+  assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.WALLPAPER_MODE), 'custom');
+  assert.equal(env.doc.documentElement.style.getPropertyValue('--ag-wp-blur'), '12px');
+  assert.equal(env.doc.getElementById(DOM_IDS.BG_IMG).getAttribute('src'), sampleDataUrl);
+  api.applyPrefs({ gradient: 'grad-aurora' });
+  assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.WALLPAPER_MODE), 'gradient');
+  assert.equal(env.doc.documentElement.style.getPropertyValue('--ag-wp-blur'), '');
 
   // Verify single-row composer tagging + voice-dock exclusion
   assert.equal(env.shell.getAttribute(FOOTER_ATTRS.SHELL), '1');

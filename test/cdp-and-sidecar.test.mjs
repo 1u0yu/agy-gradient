@@ -11,8 +11,12 @@ import {
 import { HOST_IDENTITY_PROBE_EXPR, createCdpSession } from '../src/cdp/attach.mjs';
 import { createCdpManager } from '../src/cdp/manager.mjs';
 import { createPrefsStore } from '../src/sidecar/prefs-store.mjs';
+import { createWallpaperStore, parseAndValidateImageDataUrl } from '../src/sidecar/wallpaper-store.mjs';
 import { createSidecarServer } from '../src/sidecar/server.mjs';
 import { DEFAULT_PREFS } from '../src/shared/prefs.mjs';
+
+const TINY_VALID_PNG_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
 function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -228,6 +232,69 @@ test('Sidecar HTTP server enforces loopback token auth, serves static UI, and up
     // Path traversal rejected
     const trav = await fetch(`${srv.origin}/shared/../package.json`);
     assert.equal(trav.status, 404);
+  } finally {
+    await srv.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('WallpaperStore validates real image magic bytes, persists atomically, and serves via Sidecar API', async () => {
+  const spoofed = parseAndValidateImageDataUrl(
+    `data:image/png;base64,${Buffer.from('<script>alert(1)</script>').toString('base64')}`
+  );
+  assert.equal(spoofed.ok, false);
+
+  const valid = parseAndValidateImageDataUrl(TINY_VALID_PNG_DATA_URL);
+  assert.equal(valid.ok, true);
+  assert.equal(valid.mime, 'image/png');
+
+  const tmp = makeTempDir('agy-grad-wp-');
+  const prefsStore = createPrefsStore({ dataDir: tmp });
+  const wallpaperStore = createWallpaperStore({ dataDir: tmp });
+  const pushedWallpapers = [];
+  const fakeManager = {
+    getStatus: () => ({ connectedCount: 1, port: 19222, reason: 'ok', agyStudioDetected: false, yieldedCount: 0, targets: [], lastCheckedAt: Date.now() }),
+    pushPrefs: async () => fakeManager.getStatus(),
+    pushWallpaper: async (w) => { pushedWallpapers.push(w); return fakeManager.getStatus(); },
+    syncNow: async () => fakeManager.getStatus(),
+  };
+
+  const token = 'wp-secret-token';
+  const srv = await createSidecarServer({ port: 0, token, prefsStore, wallpaperStore, cdpManager: fakeManager });
+  try {
+    const badRes = await fetch(`${srv.origin}/api/wallpaper`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-sidecar-token': token },
+      body: JSON.stringify({ dataUrl: `data:image/png;base64,${Buffer.from('not-a-png').toString('base64')}` }),
+    });
+    assert.equal(badRes.status, 400);
+
+    const upRes = await fetch(`${srv.origin}/api/wallpaper`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-sidecar-token': token },
+      body: JSON.stringify({ dataUrl: TINY_VALID_PNG_DATA_URL }),
+    });
+    assert.equal(upRes.status, 200);
+    const upBody = await upRes.json();
+    assert.equal(upBody.ok, true);
+    assert.equal(upBody.prefs.gradient, 'custom-image');
+    assert.equal(upBody.wallpaper.hasCustom, true);
+    assert.equal(pushedWallpapers.at(-1).hasCustom, true);
+
+    // Reload from disk verifies persistence
+    const reloaded = createWallpaperStore({ dataDir: tmp });
+    assert.equal(reloaded.getInfo().hasCustom, true);
+    assert.ok(reloaded.getDataUrl().startsWith('data:image/png;base64,'));
+
+    // Clear resets gradient away from custom-image
+    const delRes = await fetch(`${srv.origin}/api/wallpaper`, {
+      method: 'DELETE',
+      headers: { 'x-sidecar-token': token },
+    });
+    assert.equal(delRes.status, 200);
+    const delBody = await delRes.json();
+    assert.equal(delBody.wallpaper.hasCustom, false);
+    assert.notEqual(delBody.prefs.gradient, 'custom-image');
   } finally {
     await srv.close();
     fs.rmSync(tmp, { recursive: true, force: true });

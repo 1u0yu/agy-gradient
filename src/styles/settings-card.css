@@ -1,0 +1,747 @@
+/* ==========================================================================
+ * AGY Gradient — Embedded Native Settings Card (`settings-card.css`)
+ * Styles #agy-gradient-settings-section and all .ag-grad-set-* controls
+ * rendered inside Antigravity Desktop Settings > Appearance.
+ * Pure Prism Liquid Glass tokens; zero blur filters, WCAG AA compliant.
+ * ========================================================================== */
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 20px;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  box-sizing: border-box;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section *,
+html[data-ag-grad-active="on"] #agy-gradient-settings-section *::before,
+html[data-ag-grad-active="on"] #agy-gradient-settings-section *::after {
+  box-sizing: border-box;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section [hidden],
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .is-hidden {
+  display: none;
+}
+
+/* --- 1. Section Heading (matches native Settings headings) --- */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 0 2px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-heading-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section :is(.ag-grad-set-badge, .ag-grad-set-status) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14));
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] #agy-gradient-settings-section :is(.ag-grad-set-badge, .ag-grad-set-status) {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section :is(.ag-grad-set-badge, .ag-grad-set-status).is-active {
+  color: var(--primary, var(--ag-accent));
+  background-color: var(--ag-accent-soft);
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--ag-accent-border);
+}
+
+/* --- 2. Card Chrome & Rows --- */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--ag-radius-xl, 12px);
+  border: 1px solid var(--card-border, var(--border));
+  background-color: var(--card, var(--ag-panel));
+  box-shadow: var(--ag-card-shadow, 0 1px 2px rgba(15, 23, 42, 0.025));
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] #agy-gradient-settings-section .ag-grad-set-card {
+  background-image: var(--ag-glass-panel);
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 16px;
+  min-height: 52px;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-card > .ag-grad-set-row + .ag-grad-set-row {
+  border-top: 1px solid var(--border);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-row.is-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section :is(.ag-grad-set-meta, .ag-grad-set-info) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-label {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-desc {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.48;
+  color: var(--muted-foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+/* --- 3. Responsive Gradient & Wallpaper Tile Grid --- */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+@container (max-width: 520px) {
+  html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 360px) {
+  html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile {
+  appearance: none;
+  margin: 0;
+  padding: 5px;
+  min-width: 0;
+  border-radius: var(--ag-radius-lg, 10px);
+  border: 1px solid var(--border);
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim);
+  color: var(--foreground);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  text-align: center;
+  transition: transform var(--ag-motion-fast), border-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), background-image var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile:hover {
+  background-image: var(--ag-glass-pill-hover);
+  border-color: var(--ag-accent-border);
+  transform: translateY(-1px);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile:active {
+  transform: translateY(0);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile:focus-visible {
+  outline: 2px solid var(--primary, var(--ag-accent));
+  outline-offset: 2px;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile[aria-checked="true"],
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile.is-active {
+  border-color: var(--primary, var(--ag-accent));
+  background-image: var(--ag-glass-lens-bg);
+  box-shadow: var(--ag-glass-lens-rim), 0 0 0 2px var(--ag-accent-border), 0 4px 12px -4px var(--ag-accent-selection);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-preview {
+  position: relative;
+  width: 100%;
+  height: 42px;
+  border-radius: var(--ag-radius-sm, 6px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: var(--muted);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-preview.is-solid {
+  background-color: var(--ag-canvas, var(--background));
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-preview.is-solid::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 50%;
+  height: 1.5px;
+  background-color: var(--muted-foreground);
+  opacity: 0.45;
+  transform: rotate(-16deg);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-label {
+  padding: 0 2px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 15px;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile[aria-checked="true"] .ag-grad-set-tile-label,
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile.is-active .ag-grad-set-tile-label {
+  color: var(--primary, var(--ag-accent));
+  font-weight: 600;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  background-color: var(--ag-wp-floating, var(--card));
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+/* --- 4. Nested Subpanel (Custom Gradient Editor & Custom Wallpaper Uploader) --- */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--ag-radius-lg, 10px);
+  border: 1px solid var(--border);
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section :is(.ag-grad-set-subpanel-head, .ag-grad-set-subpanel-row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Segmented Control (Gradient Style, Radius, Motion, etc.) */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+  flex-shrink: 0;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-seg-btn {
+  appearance: none;
+  margin: 0;
+  padding: 4px 11px;
+  min-height: 26px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondary-foreground, var(--muted-foreground));
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-seg-btn:not([aria-pressed="true"]):not(:disabled):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim);
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-seg-btn[aria-pressed="true"],
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-seg-btn.is-active {
+  background-image: var(--ag-glass-lens-bg);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+  color: var(--foreground);
+  font-weight: 550;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-seg-btn:focus-visible {
+  outline: 2px solid var(--primary, var(--ag-accent));
+  outline-offset: 2px;
+}
+
+/* Custom Gradient Color Stop Chips */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-colors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-pill-shadow);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-color-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] #agy-gradient-settings-section .ag-grad-set-color-input {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-color-input::-webkit-color-swatch {
+  border: none;
+  border-radius: 50%;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-hex {
+  width: 72px;
+  padding: 2px 4px;
+  border: none;
+  border-radius: var(--ag-radius-sm, 6px);
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  outline: none;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-hex:focus-visible {
+  box-shadow: 0 0 0 2px var(--ag-accent-border);
+}
+
+/* Mini Prism Glass Action Pill Buttons */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-btn {
+  appearance: none;
+  margin: 0;
+  padding: 5px 12px;
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--foreground);
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-pill-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), transform var(--ag-motion-fast), opacity var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-btn:not(:disabled):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-btn:focus-visible {
+  outline: 2px solid var(--primary, var(--ag-accent));
+  outline-offset: 2px;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-btn:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-btn.is-primary {
+  background-color: var(--primary, var(--ag-accent));
+  background-image: none;
+  color: var(--primary-foreground, var(--ag-accent-fg, #FFFFFF));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 8px -2px var(--ag-accent-border);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-btn.is-primary:not(:disabled):is(:hover, :focus-visible) {
+  background-image: none;
+  filter: brightness(1.06);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-btn.is-danger {
+  color: var(--ag-ctx-crit, #B91C1C);
+}
+
+/* Custom Wallpaper Dropzone & Preview */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--ag-radius-lg, 10px);
+  border: 1.5px dashed var(--border);
+  background-color: transparent;
+  background-image: var(--ag-glass-panel);
+  cursor: pointer;
+  transition: border-color var(--ag-motion-fast), background-color var(--ag-motion-fast), background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-dropzone:hover {
+  border-color: var(--ag-accent-border);
+  background-image: var(--ag-glass-pill-hover);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-dropzone.is-dragover {
+  border-color: var(--primary, var(--ag-accent));
+  background-color: var(--ag-accent-soft);
+  box-shadow: 0 0 0 3px var(--ag-accent-soft);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section :is(.ag-grad-set-thumb, .ag-grad-set-dropzone-preview, .ag-grad-set-dropzone img) {
+  width: 76px;
+  height: 48px;
+  border-radius: var(--ag-radius-md, 8px);
+  object-fit: cover;
+  object-position: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background-color: var(--muted);
+  display: block;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-dropzone-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-dropzone-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section :is(.ag-grad-set-dropzone-hint, .ag-grad-set-hint) {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ag-ctx-crit, #B91C1C);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+/* --- 5. Opacity, Blur & Dim Sliders --- */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-slider-label {
+  color: var(--foreground);
+  font-weight: 450;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section :is(.ag-grad-set-slider-val, .ag-grad-set-value) {
+  min-width: 40px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section input[type="range"] {
+  width: 100%;
+  height: 5px;
+  margin: 2px 0;
+  border-radius: 999px;
+  accent-color: var(--primary, var(--ag-accent));
+  cursor: pointer;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section input[type="range"]:focus-visible {
+  outline: 2px solid var(--primary, var(--ag-accent));
+  outline-offset: 3px;
+}
+
+/* --- 6. Accent Swatches (7 Circular Presets) --- */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-swatch {
+  appearance: none;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform var(--ag-motion-fast), box-shadow var(--ag-motion-base);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] #agy-gradient-settings-section .ag-grad-set-swatch {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-swatch:hover {
+  transform: scale(1.1);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-swatch[aria-checked="true"],
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-swatch.is-active {
+  box-shadow: 0 0 0 2px var(--card, var(--ag-panel)), 0 0 0 4px var(--primary, var(--ag-accent));
+  transform: scale(1.06);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-swatch:focus-visible {
+  outline: 2px solid var(--primary, var(--ag-accent));
+  outline-offset: 3px;
+}
+
+/* --- 7. Prism Liquid Glass Toggle Switch --- */
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-switch {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  margin: 0;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+  transition: background-color var(--ag-motion-fast), background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-switch[aria-checked="true"] {
+  background-color: var(--primary, var(--ag-accent));
+  background-image: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 8px -2px var(--ag-accent-border);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-switch:focus-visible {
+  outline: 2px solid var(--primary, var(--ag-accent));
+  outline-offset: 2px;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-switch > span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(0, 0, 0, 0.26), 0 0 0 0.5px rgba(15, 23, 42, 0.08);
+  transform: translateX(0);
+  transition: transform var(--ag-motion-base);
+  pointer-events: none;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-switch[aria-checked="true"] > span {
+  transform: translateX(16px);
+}
+
+/* --- 8. Motion Off Safeguard --- */
+html[data-ag-grad-active="on"][data-ag-grad-motion="off"] #agy-gradient-settings-section,
+html[data-ag-grad-active="on"][data-ag-grad-motion="off"] #agy-gradient-settings-section * {
+  transition: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ag-grad-active="on"] #agy-gradient-settings-section,
+  html[data-ag-grad-active="on"] #agy-gradient-settings-section * {
+    transition: none;
+    animation: none;
+  }
+}

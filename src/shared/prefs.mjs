@@ -42,12 +42,16 @@ const RADIUS_ID_SET = new Set(RADIUS_CATALOG.map((r) => r.id));
 const MOTION_ID_SET = new Set(MOTION_CATALOG.map((m) => m.id));
 const CJK_SCALE_SET = new Set(CJK_SCALE_CATALOG.map((c) => c.id));
 
+export const MAX_CUSTOM_WALLPAPER_BYTES = 8 * 1024 * 1024;
+export const ALLOWED_WALLPAPER_MIMES = Object.freeze(['image/png', 'image/jpeg', 'image/webp']);
+
 export const DEFAULT_PREFS = Object.freeze({
   schema: 1,
   enabled: true,
   gradient: 'grad-aurora',
   customGradient: DEFAULT_CUSTOM_GRADIENT,
   opacity: 50,
+  blur: 8,
   dim: 30,
   accent: 'default',
   radius: 'rounded',
@@ -77,6 +81,7 @@ export function sanitizePrefs(raw, base = DEFAULT_PREFS) {
       : fb.gradient,
     customGradient: sanitizeCustomGradient(src.customGradient, fb.customGradient),
     opacity: clampInt(src.opacity, 0, 100, fb.opacity),
+    blur: clampInt(src.blur, 0, 32, fb.blur),
     dim: clampInt(src.dim, 0, 85, fb.dim),
     accent: typeof src.accent === 'string' && ACCENT_ID_SET.has(src.accent)
       ? src.accent

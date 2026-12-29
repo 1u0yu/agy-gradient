@@ -3,6 +3,8 @@
  * navigation re-injection, and clean DOM teardown for Antigravity Desktop pages.
  */
 import {
+  CDP_BRIDGE_BINDING,
+  CDP_BRIDGE_REPLY_KEY,
   GLOBAL_API_KEY,
   GLOBAL_TEARDOWN_KEY,
   PLUGIN_VERSION,
@@ -114,6 +116,8 @@ export async function createCdpSession({
   target,
   getBundle,
   getPrefs,
+  getWallpaper,
+  onBridgeRequest,
   WebSocketCtor = globalThis.WebSocket,
   platform = process.platform,
   probeMaxRetries = DEFAULT_PROBE_MAX_RETRIES,
@@ -329,7 +333,26 @@ export async function createCdpSession({
     return lastKind;
   };
 
-  const pushBundle = async (bundleArg, prefsArg) => {
+  const readWallpaper = (wallpaperArg) => {
+    const raw = wallpaperArg !== undefined
+      ? wallpaperArg
+      : (typeof getWallpaper === 'function' ? getWallpaper() : null);
+    const dataUrl = typeof raw?.dataUrl === 'string' ? raw.dataUrl : '';
+    const hasCustom = Boolean(raw?.hasCustom);
+    return { hasCustom, dataUrl };
+  };
+
+  const ensureBridgeBinding = async () => {
+    if (closed || !wsOpen || !hostConfirmed) return false;
+    try {
+      await send('Runtime.addBinding', { name: CDP_BRIDGE_BINDING });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const pushBundle = async (bundleArg, prefsArg, wallpaperArg) => {
     if (closed || !wsOpen || !hostConfirmed) {
       return { ok: false, reason: 'not_host_connected' };
     }
@@ -340,20 +363,24 @@ export async function createCdpSession({
       return { ok: false, reason: 'empty_bundle_js' };
     }
     const prefs = prefsArg !== undefined ? prefsArg : (typeof getPrefs === 'function' ? getPrefs() : {});
+    const wallpaper = readWallpaper(wallpaperArg);
     const bootPayload = {
       css,
       prefs,
       platform,
       version: PLUGIN_VERSION,
+      hasCustomWallpaper: wallpaper.hasCustom,
+      customWallpaperDataUrl: wallpaper.dataUrl,
     };
     const expression =
       `window.__AGY_GRADIENT_BOOT__ = ${escapeJsJson(bootPayload)};\n` +
       `${js}\n` +
       `;(function () { var api = window[${escapeJsJson(GLOBAL_API_KEY)}]; return api && typeof api.getState === 'function' ? api.getState() : null; })();`;
 
+    const evalTimeout = wallpaper.dataUrl ? Math.max(sendTimeoutMs, 15000) : sendTimeoutMs;
     let res;
     try {
-      res = await evalInTarget(expression, { returnByValue: true });
+      res = await evalInTarget(expression, { returnByValue: true, timeoutMs: evalTimeout });
     } catch (err) {
       lastError = err?.message || 'inject_failed';
       return { ok: false, reason: lastError };
@@ -371,6 +398,46 @@ export async function createCdpSession({
     } else {
       notifyState();
     }
+    return { ok: true, state: runtimeState };
+  };
+
+  const pushWallpaper = async (wallpaperArg) => {
+    if (closed || !wsOpen || !hostConfirmed) {
+      return { ok: false, reason: 'not_host_connected' };
+    }
+    const wallpaper = readWallpaper(wallpaperArg);
+    if (!injected) {
+      return pushBundle(undefined, undefined, wallpaper);
+    }
+    const payloadJson = escapeJsJson({
+      hasCustom: wallpaper.hasCustom,
+      dataUrl: wallpaper.dataUrl,
+    });
+    const expression = `(function () {
+      var api = window.${GLOBAL_API_KEY};
+      if (!api) return { __missing: true };
+      window.${GLOBAL_API_KEY}?.setWallpaper?.(${payloadJson});
+      return typeof api.getState === 'function' ? api.getState() : { active: true };
+    })()`;
+
+    const evalTimeout = wallpaper.dataUrl ? Math.max(sendTimeoutMs, 15000) : sendTimeoutMs;
+    let res;
+    try {
+      res = await evalInTarget(expression, { returnByValue: true, timeoutMs: evalTimeout });
+    } catch (err) {
+      lastError = err?.message || 'push_wallpaper_failed';
+      return { ok: false, reason: lastError };
+    }
+    if (res?.exceptionDetails) {
+      lastError = res.exceptionDetails.text || 'push_wallpaper_exception';
+      return { ok: false, reason: lastError };
+    }
+    const val = res?.result?.value;
+    if (!val || val.__missing) {
+      return pushBundle(undefined, undefined, wallpaper);
+    }
+    lastError = '';
+    recordRuntimeState(val);
     return { ok: true, state: runtimeState };
   };
 
@@ -463,13 +530,72 @@ export async function createCdpSession({
       if (probe === 'host') {
         hostConfirmed = true;
         nonHost = false;
+        await ensureBridgeBinding();
         await pushBundle();
       }
     }, reinjectDebounceMs);
     reinjectTimer.unref?.();
   };
 
+  const handleBridgeCall = async (params) => {
+    if (closed || !wsOpen || !hostConfirmed) return;
+    if (params?.name !== CDP_BRIDGE_BINDING) return;
+    if (
+      trustedContextId !== null &&
+      typeof params?.executionContextId === 'number' &&
+      params.executionContextId !== trustedContextId
+    ) {
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(typeof params?.payload === 'string' ? params.payload : '');
+    } catch {
+      return;
+    }
+    if (!parsed || typeof parsed !== 'object') return;
+
+    const reqId = parsed.id;
+    const action = typeof parsed.action === 'string' ? parsed.action : '';
+    const payload = parsed.payload;
+
+    let reply;
+    try {
+      if (typeof onBridgeRequest !== 'function') {
+        reply = { ok: false, error: 'bridge_unavailable' };
+      } else {
+        const res = await onBridgeRequest({ action, payload, session });
+        reply = res && typeof res === 'object' ? res : { ok: true, data: res };
+      }
+    } catch (err) {
+      reply = { ok: false, error: err?.message || 'bridge_error' };
+    }
+
+    if (closed || !wsOpen || !hostConfirmed) return;
+    if (reqId === undefined || reqId === null) return;
+
+    const replyExpr = `window.${CDP_BRIDGE_REPLY_KEY}?.(${escapeJsJson(reqId)}, ${escapeJsJson(reply)})`;
+    const targetCtx = typeof params?.executionContextId === 'number'
+      ? params.executionContextId
+      : trustedContextId;
+    const replyTimeout = typeof reply?.dataUrl === 'string' && reply.dataUrl.length > 0
+      ? Math.max(sendTimeoutMs, 15000)
+      : sendTimeoutMs;
+
+    await evalInTarget(replyExpr, {
+      returnByValue: false,
+      contextId: targetCtx,
+      timeoutMs: replyTimeout,
+    }).catch(() => {});
+  };
+
   const handleCdpEvent = (method, params) => {
+    if (method === 'Runtime.bindingCalled') {
+      handleBridgeCall(params).catch(() => {});
+      return;
+    }
+
     if (method === 'Runtime.executionContextCreated') {
       const ctx = params?.context;
       if (!ctx || typeof ctx.id !== 'number') return;
@@ -524,6 +650,7 @@ export async function createCdpSession({
 
   const session = {
     pushPrefs,
+    pushWallpaper,
     pushBundle,
     teardown,
     close,
@@ -640,6 +767,7 @@ export async function createCdpSession({
 
   hostConfirmed = true;
   nonHost = false;
+  await ensureBridgeBinding();
   await pushBundle();
   return session;
 }

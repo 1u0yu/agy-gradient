@@ -604,6 +604,52 @@ html[data-ag-grad-active="on"] [data-testid="tool-group-collapsible"][aria-expan
   border-top: 1px solid var(--border);
 }
 
+/* Message Action Toolbar Buttons (AI & User action bars only; timestamps left untouched) */
+html[data-ag-grad-active="on"] [data-testid="conversation-view"] :is(
+  button.agy-button.agy-button-icon,
+  button[data-testid="revert-button"],
+  button[data-tooltip-id^="copy-user-message-"]
+) {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  transition: background-color var(--ag-motion-fast), background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="conversation-view"] :is(
+  button[data-testid="revert-button"],
+  button[data-tooltip-id^="copy-user-message-"]
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+html[data-ag-grad-active="on"] [data-testid="conversation-view"] :is(
+  button.agy-button.agy-button-icon,
+  button[data-testid="revert-button"],
+  button[data-tooltip-id^="copy-user-message-"]
+):not(:disabled):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14));
+  color: var(--foreground, var(--ag-ink));
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-testid="conversation-view"] :is(
+  button.agy-button.agy-button-icon,
+  button[data-testid="revert-button"],
+  button[data-tooltip-id^="copy-user-message-"]
+):not(:disabled):is(:hover, :focus-visible) {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
 /* Liquid Glass / and @ Typeahead Mention Menu */
 html[data-ag-grad-active="on"] #antigravity\.agentSidePanelInputBox > [data-mention-menu],
 html[data-ag-grad-active="on"] [data-mention-menu] {
@@ -645,8 +691,35 @@ html[data-ag-grad-active="on"] [data-mention-menu] [role="option"]:is([aria-sele
 }
 
 /* --- 7. Native Settings & Plugins Pages --- */
+/* Settings Modal Canvas under Active Wallpaper */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [role="dialog"].settings-modal-container {
+  --background: var(--ag-wp-drawer);
+  --color-background: var(--ag-wp-drawer);
+  --content: var(--ag-wp-drawer);
+  --card: var(--ag-wp-card);
+  --color-card: var(--ag-wp-card);
+  background-color: var(--ag-wp-drawer);
+}
+
 html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] {
   border-right: 1px solid var(--border);
+}
+
+/* Sidebar Search Box — Recessed Prism Liquid Glass Trough */
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] .agy-field,
+html[data-ag-grad-active="on"] body[data-agy-theme] [data-testid="settings-sidebar"] .agy-field {
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+  border-color: transparent;
+  border-radius: var(--ag-radius-xl, 12px);
+  transition: box-shadow var(--ag-motion-fast), border-color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] .agy-field:focus-within,
+html[data-ag-grad-active="on"] body[data-agy-theme] [data-testid="settings-sidebar"] .agy-field:focus-within {
+  border-color: var(--ag-accent-border);
+  box-shadow: var(--ag-glass-trough-rim), 0 0 0 2px var(--ag-accent-soft), 0 0 0 1px var(--ag-accent-border);
 }
 
 html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] > div.overflow-y-auto {
@@ -739,18 +812,89 @@ html[data-ag-grad-active="on"] .agy-card span.text-sm.text-muted-foreground {
   color: var(--muted-foreground);
 }
 
-/* Native Switch & Range Sliders */
+/* Native Settings Select Triggers, Action Buttons, Segmented Controls & Recessed Fields */
+html[data-ag-grad-active="on"] :is(button.agy-select-trigger, .agy-card button.agy-button:not([role="switch"])) {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-pill-shadow);
+  color: var(--foreground);
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is(button.agy-select-trigger, .agy-card button.agy-button:not([role="switch"])):not(:disabled):is(:hover, :focus-visible, [aria-expanded="true"], [data-popup-open]) {
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+html[data-ag-grad-active="on"] :is(.agy-card, [role="dialog"].settings-modal-container) [data-slot="toggle-group"] {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+}
+
+html[data-ag-grad-active="on"] :is(.agy-card, [role="dialog"].settings-modal-container) [data-slot="toggle-group"] > button {
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondary-foreground);
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is(.agy-card, [role="dialog"].settings-modal-container) [data-slot="toggle-group"] > button:not([data-pressed]):not([aria-pressed="true"]):not(:disabled):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim);
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] :is(.agy-card, [role="dialog"].settings-modal-container) [data-slot="toggle-group"] > button:is([data-pressed], [aria-pressed="true"]) {
+  background-color: transparent;
+  background-image: var(--ag-glass-lens-bg);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+html[data-ag-grad-active="on"] :is(.agy-card input.bg-muted, .agy-card .agy-field) {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+  transition: box-shadow var(--ag-motion-fast), border-color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is(.agy-card input.bg-muted, .agy-card .agy-field):is(:focus, :focus-visible, :focus-within) {
+  outline: none;
+  border-color: var(--ag-accent-border);
+  box-shadow: var(--ag-glass-trough-rim), 0 0 0 2px var(--ag-accent-soft), 0 0 0 1px var(--ag-accent-border);
+}
+
+/* Native Prism Liquid Glass Switches & Range Sliders */
+html[data-ag-grad-active="on"] button[role="switch"] {
+  border-color: transparent;
+  transition: background-color var(--ag-motion-fast), background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base);
+}
+
+html[data-ag-grad-active="on"] button[role="switch"][aria-checked="false"],
+html[data-ag-grad-active="on"] body[data-agy-theme] button[role="switch"][aria-checked="false"] {
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+}
+
 html[data-ag-grad-active="on"] button[role="switch"][aria-checked="true"],
 html[data-ag-grad-active="on"] body[data-agy-theme] button[role="switch"][aria-checked="true"] {
   background-color: var(--primary, var(--ag-accent));
+  background-image: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 8px -2px var(--ag-accent-border);
 }
 
-html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) button[role="switch"][aria-checked="false"] {
-  background-color: #E4E4E7;
-}
-
-html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] button[role="switch"][aria-checked="false"] {
-  background-color: #27272E;
+html[data-ag-grad-active="on"] button[role="switch"] > span {
+  background-color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(0, 0, 0, 0.26), 0 0 0 0.5px rgba(15, 23, 42, 0.08);
 }
 
 html[data-ag-grad-active="on"] input[type="range"] {
@@ -781,7 +925,7 @@ html[data-ag-grad-active="on"] :is([data-testid="plugins-page"], [data-testid="e
 
 /* --- 8. Native Floating Dialogs, Menus, Listboxes & Radix Popovers --- */
 /* Crisp high-opacity surface (~96%) over translucent gradient backdrop */
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] :is([role="dialog"]:not([data-testid="overview-panel-host-overlay"]), [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], [data-radix-menu-content], .agy-fastpick, .quick-input-widget) {
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] :is([role="dialog"]:not([data-testid="overview-panel-host-overlay"]):not(.settings-modal-container), [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], [data-radix-menu-content], .agy-fastpick, .quick-input-widget) {
   --background: var(--ag-wp-floating);
   --color-background: var(--ag-wp-floating);
   --card: var(--ag-wp-floating);
@@ -810,7 +954,15 @@ html[data-ag-grad-active="on"][data-ag-grad-motion="off"] :is(
   button[data-testid="project-header"],
   [data-testid^="overview-panel-row-"],
   [data-testid="overview-panel-customize-trigger"],
-  [data-testid="side-panel-tab-strip-scroller"] :is(button, a, [role="tab"])
+  [data-testid="side-panel-tab-strip-scroller"] :is(button, a, [role="tab"]),
+  [data-testid="conversation-view"] button.agy-button.agy-button-icon,
+  [data-testid="conversation-view"] button[data-testid="revert-button"],
+  [data-testid="conversation-view"] button[data-tooltip-id^="copy-user-message-"],
+  [data-testid="settings-sidebar"] .agy-field,
+  button.agy-select-trigger,
+  .agy-card button.agy-button,
+  [data-slot="toggle-group"] > button,
+  button[role="switch"]
 ) {
   transition: none;
 }

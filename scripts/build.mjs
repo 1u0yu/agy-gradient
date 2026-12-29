@@ -12,6 +12,7 @@ const STYLE_ENTRIES = Object.freeze([
   'src/styles/appearance.css',
   'src/styles/native-surfaces.css',
   'src/styles/composer-footer.css',
+  'src/styles/settings-card.css',
   'src/styles/host-overrides.css',
 ]);
 
@@ -22,10 +23,11 @@ const RUNTIME_ENTRIES = Object.freeze([
   'src/runtime/theme-observer.mjs',
   'src/runtime/appearance.mjs',
   'src/runtime/footer-layout.mjs',
+  'src/runtime/settings-card.mjs',
   'src/runtime/entry.mjs',
 ]);
 
-const FORBIDDEN_DOM_SINK_RE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/;
+const FORBIDDEN_DOM_SINK_RE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/;
 
 function resolveDefaultRootDir() {
   return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

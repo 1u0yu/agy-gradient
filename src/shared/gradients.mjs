@@ -4,6 +4,7 @@
  */
 
 export const CUSTOM_GRADIENT_ID = 'grad-custom';
+export const CUSTOM_WALLPAPER_ID = 'custom-image';
 export const SOLID_GRADIENT_ID = 'none';
 
 export const GRADIENT_STYLES = Object.freeze(['mesh', 'linear', 'radial']);
@@ -33,6 +34,7 @@ export const GRADIENT_IDS = Object.freeze([
   SOLID_GRADIENT_ID,
   ...GRADIENT_CATALOG.map((g) => g.id),
   CUSTOM_GRADIENT_ID,
+  CUSTOM_WALLPAPER_ID,
 ]);
 
 export const DEFAULT_CUSTOM_GRADIENT = Object.freeze({
@@ -90,6 +92,10 @@ export const GRADIENT_CSS_VAR_KEYS = Object.freeze([
 
 export function isActiveGradientId(id) {
   return typeof id === 'string' && (id === CUSTOM_GRADIENT_ID || CATALOG_BY_ID.has(id));
+}
+
+export function isCustomWallpaperId(id) {
+  return id === CUSTOM_WALLPAPER_ID;
 }
 
 export function normalizeHexColor(raw, fallback = '') {

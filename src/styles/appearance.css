@@ -1,6 +1,7 @@
 /* ==========================================================================
- * AGY Gradient — Pure-CSS Gradient Backdrop & Translucent Appearance Engine
- * - Zero image layers, zero full-viewport Gaussian blur
+ * AGY Gradient — Pure-CSS Gradient & Custom Wallpaper Appearance Engine
+ * - Zero built-in images; pure-CSS gradients stay zero-blur and GPU composited
+ * - Optional user-uploaded custom wallpaper image plane (#agy-gradient-bg-img)
  * - Adaptive Light / Dark single-layer translucent tokens + dynamic --ag-grad-* glass harmony
  * - Dual-OS safe: subtle backdrop-filter on non-Win32 only; explicit zero-blur guard on Win32
  * ========================================================================== */
@@ -41,19 +42,46 @@ html[data-ag-grad-active="on"] #agy-gradient-bg::before {
   transition: opacity var(--ag-motion-base, 160ms ease);
 }
 
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]) #agy-gradient-bg::before {
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"] #agy-gradient-bg::before,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-wp-mode="custom"]) #agy-gradient-bg::before {
   display: block;
   background: var(--ag-grad-bg-light);
 }
 
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"] #agy-gradient-bg::before {
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-theme="dark"] #agy-gradient-bg::before,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-wp-mode="custom"])[data-ag-grad-theme="dark"] #agy-gradient-bg::before {
   background: var(--ag-grad-bg-dark);
+}
+
+/* User-uploaded custom wallpaper image plane (hidden unless wp-mode="custom") */
+html[data-ag-grad-active="on"] #agy-gradient-bg-img {
+  display: none;
+  position: absolute;
+  inset: -36px;
+  z-index: 0;
+  width: calc(100% + 72px);
+  height: calc(100% + 72px);
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  opacity: var(--ag-wp-opacity, 0.50);
+  filter: blur(var(--ag-wp-blur, 8px));
+  transform: translateZ(0);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--ag-motion-base, 160ms ease), filter var(--ag-motion-base, 160ms ease);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="custom"] #agy-gradient-bg-img {
+  display: block;
 }
 
 /* Contrast readability scrim (works nested inside #agy-gradient-bg or direct child of body) */
 html[data-ag-grad-active="on"] #agy-gradient-scrim {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   background-color: rgba(
     var(--ag-wp-scrim-rgb, 248, 251, 255),
@@ -73,6 +101,7 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body > #agy-gradient
 }
 
 html[data-ag-grad-active="on"][data-ag-grad-motion="off"] #agy-gradient-bg::before,
+html[data-ag-grad-active="on"][data-ag-grad-motion="off"] #agy-gradient-bg-img,
 html[data-ag-grad-active="on"][data-ag-grad-motion="off"] #agy-gradient-scrim {
   transition: none;
 }

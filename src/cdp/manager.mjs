@@ -15,6 +15,8 @@ const DEFAULT_STOP_TEARDOWN_TIMEOUT_MS = 1500;
 export function createCdpManager({
   getBundle,
   getPrefs,
+  getWallpaper,
+  onBridgeRequest,
   discoverOpts = {},
   WebSocketCtor = globalThis.WebSocket,
   platform = process.platform,
@@ -102,6 +104,22 @@ export function createCdpManager({
     return getStatus();
   };
 
+  const pushWallpaper = async (wallpaperArg) => {
+    pruneClosedSessions();
+    const wallpaper = wallpaperArg !== undefined
+      ? wallpaperArg
+      : (typeof getWallpaper === 'function' ? getWallpaper() : { hasCustom: false, dataUrl: '' });
+    const activeSessions = Array.from(sessions.values()).filter((s) => {
+      const info = s.getInfo();
+      return info.hostConfirmed && !info.closed && info.connected && typeof s.pushWallpaper === 'function';
+    });
+    if (activeSessions.length > 0) {
+      await Promise.allSettled(activeSessions.map((s) => s.pushWallpaper(wallpaper)));
+    }
+    pruneClosedSessions();
+    return getStatus();
+  };
+
   const runSyncOnce = async () => {
     if (stopped) return getStatus();
     pruneClosedSessions();
@@ -159,6 +177,8 @@ export function createCdpManager({
               target,
               getBundle,
               getPrefs,
+              getWallpaper,
+              onBridgeRequest,
               WebSocketCtor,
               platform,
               onClose: () => {
@@ -282,6 +302,7 @@ export function createCdpManager({
   return {
     syncNow,
     pushPrefs,
+    pushWallpaper,
     getStatus,
     stop,
   };

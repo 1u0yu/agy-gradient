@@ -9,6 +9,7 @@ import {
 } from '/shared/constants.mjs';
 import {
   CUSTOM_GRADIENT_ID,
+  CUSTOM_WALLPAPER_ID,
   DEFAULT_CUSTOM_GRADIENT,
   GRADIENT_CATALOG,
   GRADIENT_CSS_VAR_KEYS,
@@ -21,8 +22,10 @@ import {
 } from '/shared/gradients.mjs';
 import {
   ACCENT_CATALOG,
+  ALLOWED_WALLPAPER_MIMES,
   CJK_SCALE_CATALOG,
   DEFAULT_PREFS,
+  MAX_CUSTOM_WALLPAPER_BYTES,
   MOTION_CATALOG,
   RADIUS_CATALOG,
   sanitizePrefs,
@@ -57,11 +60,24 @@ const I18N = {
     keepYieldingBtn: '恢复礼让 AGY Studio',
     previewSolid: '纯色',
     previewCustom: '自定义渐变',
+    previewWallpaper: '自定义壁纸',
     previewPaused: '已暂停',
     previewModel: 'Model',
-    sectionGradient: '背景渐变',
+    sectionGradient: '背景与壁纸',
     solidLabel: '纯色',
     customLabel: '自定义',
+    wallpaperLabel: '自定义壁纸',
+    wallpaperDropEmpty: '拖拽或点击上传 PNG / JPG / WebP（≤ 8 MB）',
+    wallpaperDropActive: '已载入自定义壁纸 · 拖拽或点击替换',
+    wallpaperUploadBtn: '上传图片',
+    wallpaperReplaceBtn: '替换图片',
+    wallpaperUploading: '上传中...',
+    wallpaperClearBtn: '清除壁纸',
+    wallpaperUploaded: '自定义壁纸已应用',
+    wallpaperCleared: '已清除自定义壁纸',
+    wallpaperTooLarge: '图片超过 8 MB 限制',
+    wallpaperInvalidType: '仅支持 PNG、JPG、WebP 图片',
+    wallpaperError: '壁纸上传失败',
     styleMesh: '弥散',
     styleLinear: '线性',
     styleRadial: '径向',
@@ -73,6 +89,8 @@ const I18N = {
     copiedCss: '已复制 CSS',
     sectionAtmosphere: '通透度与遮罩',
     opacityLabel: '渐变透明度',
+    wallpaperOpacityLabel: '壁纸透明度',
+    blurLabel: '模糊',
     scrimLabel: '可读性遮罩',
     sectionAccentRadius: '强调色与圆角',
     accentLabel: '强调色',
@@ -112,11 +130,24 @@ const I18N = {
     keepYieldingBtn: 'Keep Yielding',
     previewSolid: 'Solid',
     previewCustom: 'Custom',
+    previewWallpaper: 'Custom Image',
     previewPaused: 'Paused',
     previewModel: 'Model',
-    sectionGradient: 'Gradient Palette',
+    sectionGradient: 'Background & Wallpaper',
     solidLabel: 'Solid',
     customLabel: 'Custom',
+    wallpaperLabel: 'Custom Image',
+    wallpaperDropEmpty: 'Drop or click to upload PNG / JPG / WebP (≤ 8 MB)',
+    wallpaperDropActive: 'Custom wallpaper active · drop or click to replace',
+    wallpaperUploadBtn: 'Upload Image',
+    wallpaperReplaceBtn: 'Replace Image',
+    wallpaperUploading: 'Uploading...',
+    wallpaperClearBtn: 'Clear',
+    wallpaperUploaded: 'Custom wallpaper applied',
+    wallpaperCleared: 'Custom wallpaper cleared',
+    wallpaperTooLarge: 'Image exceeds 8 MB limit',
+    wallpaperInvalidType: 'Only PNG, JPG, or WebP images are supported',
+    wallpaperError: 'Failed to upload wallpaper',
     styleMesh: 'Mesh',
     styleLinear: 'Linear',
     styleRadial: 'Radial',
@@ -128,6 +159,8 @@ const I18N = {
     copiedCss: 'CSS Copied',
     sectionAtmosphere: 'Atmosphere',
     opacityLabel: 'Gradient Opacity',
+    wallpaperOpacityLabel: 'Wallpaper Opacity',
+    blurLabel: 'Blur',
     scrimLabel: 'Readability Scrim',
     sectionAccentRadius: 'Accent & Corner Radius',
     accentLabel: 'Accent',
@@ -169,6 +202,10 @@ const state = {
   version: PLUGIN_VERSION,
   platform: detectClientPlatform(),
   prefs: sanitizePrefs(DEFAULT_PREFS),
+  wallpaper: {
+    hasCustom: false,
+    dataUrl: '',
+  },
   status: {
     connectedCount: 0,
     port: null,
@@ -186,6 +223,7 @@ const state = {
     cjkScales: CJK_SCALE_CATALOG,
   },
   reconnecting: false,
+  uploadingWallpaper: false,
   inFlightPosts: 0,
   saveSeq: 0,
   debounceTimer: null,
@@ -267,6 +305,27 @@ function createSlidersIcon() {
       { d: 'M6 3.5V6.5M10 9.5V12.5', w: 1.8 },
     ],
     10
+  );
+}
+
+function createImageIcon(size = 10) {
+  return createSvgIcon(
+    [
+      { d: 'M2.5 3.5H13.5V12.5H2.5Z', w: 1.5 },
+      { d: 'M3 11L6.2 7.8L8.8 10.2L10.8 8.4L13 11', w: 1.4 },
+      { d: 'M10.5 6H10.6', w: 2 },
+    ],
+    size
+  );
+}
+
+function createUploadIcon(size = 16) {
+  return createSvgIcon(
+    [
+      { d: 'M8 10.5V3.5M5 6.2L8 3.2L11 6.2', w: 1.7 },
+      { d: 'M3 11.5V12.8H13V11.5', w: 1.6 },
+    ],
+    size
   );
 }
 
@@ -390,10 +449,38 @@ async function apiRequest(method, endpoint, body) {
   };
   if (body !== undefined) init.body = JSON.stringify(body);
   const res = await fetch(endpoint, init);
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+  let payload = null;
+  try {
+    payload = await res.json();
+  } catch {
+    payload = null;
   }
-  return res.json();
+  if (!res.ok) {
+    const err = new Error(payload?.error || `HTTP ${res.status}`);
+    err.status = res.status;
+    err.code = typeof payload?.error === 'string' ? payload.error : '';
+    throw err;
+  }
+  return payload;
+}
+
+function applyWallpaperFromServer(wp) {
+  if (!wp || typeof wp !== 'object') return;
+  const dataUrl = typeof wp.dataUrl === 'string' ? wp.dataUrl : '';
+  const hasCustom = Boolean(wp.hasCustom && dataUrl);
+  state.wallpaper = {
+    hasCustom,
+    dataUrl: hasCustom ? dataUrl : '',
+  };
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => reject(new Error('file_read_failed'));
+    reader.readAsDataURL(file);
+  });
 }
 
 async function fetchInitialState() {
@@ -420,6 +507,7 @@ async function fetchInitialState() {
         }
       }
       if (data.prefs) state.prefs = sanitizePrefs(data.prefs, state.prefs);
+      if (data.wallpaper) applyWallpaperFromServer(data.wallpaper);
       if (data.status) state.status = { ...state.status, ...data.status };
     }
   } catch {
@@ -428,18 +516,89 @@ async function fetchInitialState() {
 }
 
 async function pollStatus() {
-  if (document.hidden || state.inFlightPosts > 0 || state.debounceTimer) return;
+  if (document.hidden || state.inFlightPosts > 0 || state.debounceTimer || state.uploadingWallpaper) {
+    return;
+  }
   try {
     const data = await apiRequest('GET', '/api/state');
     if (!data || !data.ok) return;
     if (data.status) state.status = { ...state.status, ...data.status };
-    if (data.prefs && (data.prefs.updatedAt || 0) > (state.prefs.updatedAt || 0)) {
+    if (data.wallpaper) applyWallpaperFromServer(data.wallpaper);
+    if (data.prefs && (data.prefs.updatedAt || 0) >= (state.prefs.updatedAt || 0)) {
       state.prefs = sanitizePrefs(data.prefs, state.prefs);
     }
     applyVisualTokens();
     renderDynamicState();
   } catch {
     // Silent background poll failure.
+  }
+}
+
+async function handleWallpaperFile(file) {
+  if (!file || state.uploadingWallpaper) return;
+  if (file.size <= 0 || file.size > MAX_CUSTOM_WALLPAPER_BYTES) {
+    showToast(t('wallpaperTooLarge'));
+    if (refs.wallpaperFileInput) refs.wallpaperFileInput.value = '';
+    return;
+  }
+  if (file.type && !ALLOWED_WALLPAPER_MIMES.includes(file.type)) {
+    showToast(t('wallpaperInvalidType'));
+    if (refs.wallpaperFileInput) refs.wallpaperFileInput.value = '';
+    return;
+  }
+
+  state.uploadingWallpaper = true;
+  renderDynamicState();
+  try {
+    const dataUrl = await readFileAsDataUrl(file);
+    const data = await apiRequest('POST', '/api/wallpaper', { dataUrl });
+    if (data && data.ok) {
+      applyWallpaperFromServer(data.wallpaper);
+      if (data.prefs) state.prefs = sanitizePrefs(data.prefs, state.prefs);
+      if (data.status) state.status = { ...state.status, ...data.status };
+      applyVisualTokens();
+      renderDynamicState();
+      showToast(t('wallpaperUploaded'));
+    }
+  } catch (err) {
+    if (err?.status === 413 || err?.code === 'image_too_large') {
+      showToast(t('wallpaperTooLarge'));
+    } else if (
+      err?.code === 'invalid_image_magic' ||
+      err?.code === 'mime_magic_mismatch' ||
+      err?.code === 'unsupported_mime' ||
+      err?.code === 'invalid_data_url'
+    ) {
+      showToast(t('wallpaperInvalidType'));
+    } else {
+      showToast(t('wallpaperError'));
+    }
+  } finally {
+    state.uploadingWallpaper = false;
+    if (refs.wallpaperFileInput) refs.wallpaperFileInput.value = '';
+    renderDynamicState();
+  }
+}
+
+async function handleClearWallpaper() {
+  if (state.uploadingWallpaper || !state.wallpaper.hasCustom) return;
+  state.uploadingWallpaper = true;
+  renderDynamicState();
+  try {
+    const data = await apiRequest('POST', '/api/wallpaper/clear', {});
+    if (data && data.ok) {
+      applyWallpaperFromServer(data.wallpaper || { hasCustom: false, dataUrl: '' });
+      if (data.prefs) state.prefs = sanitizePrefs(data.prefs, state.prefs);
+      if (data.status) state.status = { ...state.status, ...data.status };
+      applyVisualTokens();
+      renderDynamicState();
+      showToast(t('wallpaperCleared'));
+    }
+  } catch {
+    showToast(t('saveError'));
+  } finally {
+    state.uploadingWallpaper = false;
+    renderDynamicState();
   }
 }
 
@@ -582,7 +741,13 @@ function showToast(message) {
 /* -------------------------------------------------------------------------- */
 
 function getActiveGradientSpec() {
-  if (!state.prefs.enabled || state.prefs.gradient === SOLID_GRADIENT_ID) return null;
+  if (
+    !state.prefs.enabled ||
+    state.prefs.gradient === SOLID_GRADIENT_ID ||
+    state.prefs.gradient === CUSTOM_WALLPAPER_ID
+  ) {
+    return null;
+  }
   if (state.prefs.gradient === CUSTOM_GRADIENT_ID) {
     return { id: CUSTOM_GRADIENT_ID, ...sanitizeCustomGradient(state.prefs.customGradient) };
   }
@@ -823,10 +988,17 @@ function buildGradientSection() {
     const btn = el('button', 'grad-tile');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', 'false');
-    const swatch = el('span', kind === 'solid' ? 'grad-swatch is-solid' : 'grad-swatch');
+    const swatchClass = kind === 'solid'
+      ? 'grad-swatch is-solid'
+      : (kind === 'wallpaper' ? 'grad-swatch is-wallpaper' : 'grad-swatch');
+    const swatch = el('span', swatchClass);
     if (kind === 'custom') {
       const badge = el('span', 'grad-swatch-badge');
       badge.appendChild(createSlidersIcon());
+      swatch.appendChild(badge);
+    } else if (kind === 'wallpaper') {
+      const badge = el('span', 'grad-swatch-badge');
+      badge.appendChild(createImageIcon(10));
       swatch.appendChild(badge);
     }
     const label = el('span', 'grad-label');
@@ -843,6 +1015,7 @@ function buildGradientSection() {
     addTile(preset.id, 'preset');
   }
   addTile(CUSTOM_GRADIENT_ID, 'custom');
+  addTile(CUSTOM_WALLPAPER_ID, 'wallpaper');
 
   // Custom Gradient Editor
   const editor = el('div', 'custom-editor is-hidden');
@@ -947,7 +1120,74 @@ function buildGradientSection() {
   actions.append(addColorBtn, removeColorBtn, randomBtn, copyCssBtn);
   editor.append(styleTrough, angleRow, colorChips, actions);
 
-  card.append(head, grid, editor);
+  // Custom Wallpaper Uploader
+  const wallpaperEditor = el('div', 'wallpaper-editor is-hidden');
+
+  const fileInput = el('input', 'wallpaper-file-input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/png,image/jpeg,image/webp';
+  fileInput.setAttribute('aria-hidden', 'true');
+  fileInput.tabIndex = -1;
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (file) handleWallpaperFile(file);
+  });
+
+  const dropzone = el('div', 'wallpaper-dropzone');
+  dropzone.setAttribute('role', 'button');
+  dropzone.tabIndex = 0;
+
+  const wallpaperThumb = el('div', 'wallpaper-thumb');
+  const wallpaperThumbIcon = createUploadIcon(16);
+  wallpaperThumb.appendChild(wallpaperThumbIcon);
+
+  const wallpaperDropText = el('span', 'wallpaper-drop-text');
+  dropzone.append(wallpaperThumb, wallpaperDropText);
+
+  const triggerPicker = () => {
+    if (!state.uploadingWallpaper) fileInput.click();
+  };
+
+  dropzone.addEventListener('click', triggerPicker);
+  dropzone.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      triggerPicker();
+    }
+  });
+  dropzone.addEventListener('dragenter', (ev) => {
+    ev.preventDefault();
+    dropzone.classList.add('is-dragover');
+  });
+  dropzone.addEventListener('dragover', (ev) => {
+    ev.preventDefault();
+    if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
+    dropzone.classList.add('is-dragover');
+  });
+  dropzone.addEventListener('dragleave', (ev) => {
+    if (ev.relatedTarget && dropzone.contains(ev.relatedTarget)) return;
+    dropzone.classList.remove('is-dragover');
+  });
+  dropzone.addEventListener('drop', (ev) => {
+    ev.preventDefault();
+    dropzone.classList.remove('is-dragover');
+    const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (file) handleWallpaperFile(file);
+  });
+
+  const wallpaperActions = el('div', 'wallpaper-actions');
+  const wallpaperUploadBtn = el('button', 'prism-btn is-primary is-compact');
+  wallpaperUploadBtn.type = 'button';
+  wallpaperUploadBtn.addEventListener('click', triggerPicker);
+
+  const wallpaperClearBtn = el('button', 'prism-btn is-compact');
+  wallpaperClearBtn.type = 'button';
+  wallpaperClearBtn.addEventListener('click', handleClearWallpaper);
+
+  wallpaperActions.append(wallpaperUploadBtn, wallpaperClearBtn);
+  wallpaperEditor.append(fileInput, dropzone, wallpaperActions);
+
+  card.append(head, grid, editor, wallpaperEditor);
 
   refs.gradCard = card;
   refs.gradTitle = title;
@@ -963,6 +1203,14 @@ function buildGradientSection() {
   refs.removeColorBtn = removeColorBtn;
   refs.randomBtn = randomBtn;
   refs.copyCssBtn = copyCssBtn;
+  refs.wallpaperEditor = wallpaperEditor;
+  refs.wallpaperFileInput = fileInput;
+  refs.wallpaperDropzone = dropzone;
+  refs.wallpaperThumb = wallpaperThumb;
+  refs.wallpaperThumbIcon = wallpaperThumbIcon;
+  refs.wallpaperDropText = wallpaperDropText;
+  refs.wallpaperUploadBtn = wallpaperUploadBtn;
+  refs.wallpaperClearBtn = wallpaperClearBtn;
 
   return card;
 }
@@ -1082,6 +1330,24 @@ function buildAtmosphereSection() {
   });
   opRow.append(opHead, opInput);
 
+  // Blur (0-32px, shown ONLY for custom wallpaper)
+  const blurRow = el('div', 'slider-row is-hidden');
+  const blurHead = el('div', 'slider-head');
+  const blurLabel = el('label', 'control-label');
+  blurLabel.htmlFor = 'blur-range';
+  const blurVal = el('span', 'slider-value tabular');
+  blurHead.append(blurLabel, blurVal);
+  const blurInput = el('input', 'range-input');
+  blurInput.id = 'blur-range';
+  blurInput.type = 'range';
+  blurInput.min = '0';
+  blurInput.max = '32';
+  blurInput.step = '1';
+  blurInput.addEventListener('input', () => {
+    commitPrefs({ blur: Number(blurInput.value) }, { debounce: true });
+  });
+  blurRow.append(blurHead, blurInput);
+
   // Readability Scrim (0-85%)
   const dimRow = el('div', 'slider-row');
   const dimHead = el('div', 'slider-head');
@@ -1100,7 +1366,7 @@ function buildAtmosphereSection() {
   });
   dimRow.append(dimHead, dimInput);
 
-  stack.append(opRow, dimRow);
+  stack.append(opRow, blurRow, dimRow);
   card.append(head, stack);
 
   refs.atmoCard = card;
@@ -1108,6 +1374,10 @@ function buildAtmosphereSection() {
   refs.opacityLabel = opLabel;
   refs.opacityVal = opVal;
   refs.opacityInput = opInput;
+  refs.blurRow = blurRow;
+  refs.blurLabel = blurLabel;
+  refs.blurVal = blurVal;
+  refs.blurInput = blurInput;
   refs.scrimLabel = dimLabel;
   refs.scrimVal = dimVal;
   refs.scrimInput = dimInput;
@@ -1300,6 +1570,7 @@ function renderStaticCopy() {
 
   refs.atmoTitle.textContent = t('sectionAtmosphere');
   refs.opacityLabel.textContent = t('opacityLabel');
+  refs.blurLabel.textContent = t('blurLabel');
   refs.scrimLabel.textContent = t('scrimLabel');
 
   refs.accentSectionTitle.textContent = t('sectionAccentRadius');
@@ -1319,6 +1590,8 @@ function renderStaticCopy() {
       entry.label.textContent = t('solidLabel');
     } else if (entry.kind === 'custom') {
       entry.label.textContent = t('customLabel');
+    } else if (entry.kind === 'wallpaper') {
+      entry.label.textContent = t('wallpaperLabel');
     } else {
       const preset = state.catalogs.gradients.find((g) => g.id === id);
       if (preset) entry.label.textContent = getPresetLabel(preset);
@@ -1407,19 +1680,33 @@ function renderDynamicState() {
   }
 
   // Live Mini Preview
+  const isCustomWallpaper = prefs.gradient === CUSTOM_WALLPAPER_ID;
+  const hasWallpaper = Boolean(state.wallpaper.hasCustom && state.wallpaper.dataUrl);
   const activeSpec = getActiveGradientSpec();
-  if (activeSpec) {
+
+  if (prefs.enabled && isCustomWallpaper && hasWallpaper) {
+    refs.previewBgLayer.style.backgroundImage = `url("${state.wallpaper.dataUrl}")`;
+    refs.previewBgLayer.style.opacity = String(prefs.opacity / 100);
+    refs.previewBgLayer.style.filter = prefs.blur > 0 ? `blur(${Math.round(prefs.blur * 0.4)}px)` : '';
+    refs.previewBgLayer.style.transform = prefs.blur > 0 ? 'scale(1.06)' : '';
+  } else if (activeSpec) {
     refs.previewBgLayer.style.backgroundImage = buildGradientLayersCss(activeSpec, { dark });
     refs.previewBgLayer.style.opacity = String(prefs.opacity / 100);
+    refs.previewBgLayer.style.filter = '';
+    refs.previewBgLayer.style.transform = '';
   } else {
     refs.previewBgLayer.style.backgroundImage = 'none';
     refs.previewBgLayer.style.opacity = '0';
+    refs.previewBgLayer.style.filter = '';
+    refs.previewBgLayer.style.transform = '';
   }
   refs.previewScrimLayer.style.opacity = prefs.enabled ? String(prefs.dim / 100) : '0';
 
   let activeGradName = t('previewSolid');
   if (!prefs.enabled) {
     activeGradName = t('previewPaused');
+  } else if (isCustomWallpaper) {
+    activeGradName = t('previewWallpaper');
   } else if (prefs.gradient === CUSTOM_GRADIENT_ID) {
     activeGradName = t('previewCustom');
   } else if (prefs.gradient !== SOLID_GRADIENT_ID) {
@@ -1427,7 +1714,9 @@ function renderDynamicState() {
     if (p) activeGradName = getPresetLabel(p);
   }
   refs.previewBadge.textContent = activeGradName;
-  refs.previewMetrics.textContent = `${prefs.opacity}% · ${prefs.dim}%`;
+  refs.previewMetrics.textContent = isCustomWallpaper
+    ? `${prefs.opacity}% · ${prefs.blur}px · ${prefs.dim}%`
+    : `${prefs.opacity}% · ${prefs.dim}%`;
   if (refs.lastSingleRow !== prefs.singleRowComposer || refs.lastComposerLang !== state.lang) {
     refs.lastSingleRow = prefs.singleRowComposer;
     refs.lastComposerLang = state.lang;
@@ -1447,6 +1736,9 @@ function renderDynamicState() {
       }
     } else if (entry.kind === 'custom') {
       entry.swatch.style.backgroundImage = buildGradientLayersCss(prefs.customGradient, { dark });
+    } else if (entry.kind === 'wallpaper') {
+      entry.swatch.classList.toggle('has-image', hasWallpaper);
+      entry.swatch.style.backgroundImage = hasWallpaper ? `url("${state.wallpaper.dataUrl}")` : '';
     }
   }
 
@@ -1464,9 +1756,30 @@ function renderDynamicState() {
     renderCustomColorChips();
   }
 
+  // Custom Wallpaper Uploader
+  refs.wallpaperEditor.classList.toggle('is-hidden', !isCustomWallpaper);
+  if (isCustomWallpaper) {
+    refs.wallpaperThumb.classList.toggle('has-image', hasWallpaper);
+    refs.wallpaperThumb.style.backgroundImage = hasWallpaper ? `url("${state.wallpaper.dataUrl}")` : '';
+    refs.wallpaperThumbIcon.style.display = hasWallpaper ? 'none' : '';
+    refs.wallpaperDropText.textContent = state.uploadingWallpaper
+      ? t('wallpaperUploading')
+      : (hasWallpaper ? t('wallpaperDropActive') : t('wallpaperDropEmpty'));
+    refs.wallpaperUploadBtn.textContent = state.uploadingWallpaper
+      ? t('wallpaperUploading')
+      : (hasWallpaper ? t('wallpaperReplaceBtn') : t('wallpaperUploadBtn'));
+    refs.wallpaperUploadBtn.disabled = state.uploadingWallpaper;
+    refs.wallpaperClearBtn.textContent = t('wallpaperClearBtn');
+    refs.wallpaperClearBtn.disabled = state.uploadingWallpaper || !hasWallpaper;
+  }
+
   // Atmosphere Sliders
+  refs.opacityLabel.textContent = isCustomWallpaper ? t('wallpaperOpacityLabel') : t('opacityLabel');
   refs.opacityInput.value = String(prefs.opacity);
   refs.opacityVal.textContent = `${prefs.opacity}%`;
+  refs.blurRow.classList.toggle('is-hidden', !isCustomWallpaper);
+  refs.blurInput.value = String(prefs.blur);
+  refs.blurVal.textContent = `${prefs.blur}px`;
   refs.scrimInput.value = String(prefs.dim);
   refs.scrimVal.textContent = `${prefs.dim}%`;
 
@@ -1541,6 +1854,9 @@ async function init() {
   renderAllTextAndState();
 
   window.setInterval(pollStatus, POLL_INTERVAL_MS);
+  window.addEventListener('focus', () => {
+    pollStatus();
+  });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) pollStatus();
   });

@@ -58,10 +58,31 @@ foreach ($Item in $CopyItems) {
     if (-not (Test-Path -LiteralPath $SrcPath)) {
         throw "Required plugin artifact missing: $SrcPath"
     }
-    if (Test-Path -LiteralPath $DstPath) {
-        Remove-Item -LiteralPath $DstPath -Recurse -Force
+    $SrcItem = Get-Item -LiteralPath $SrcPath
+    if (-not $SrcItem.PSIsContainer) {
+        Copy-Item -LiteralPath $SrcPath -Destination $DstPath -Force
+        continue
     }
-    Copy-Item -LiteralPath $SrcPath -Destination $DstPath -Recurse -Force
+    if (-not (Test-Path -LiteralPath $DstPath)) {
+        New-Item -ItemType Directory -Path $DstPath -Force | Out-Null
+    }
+    $ExpectedFiles = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    Get-ChildItem -LiteralPath $SrcPath -Recurse -File | ForEach-Object {
+        $Rel = $_.FullName.Substring($SrcPath.Length).TrimStart('\', '/')
+        [void]$ExpectedFiles.Add($Rel)
+        $DstFile = Join-Path $DstPath $Rel
+        $DstParent = Split-Path -Parent $DstFile
+        if (-not (Test-Path -LiteralPath $DstParent)) {
+            New-Item -ItemType Directory -Path $DstParent -Force | Out-Null
+        }
+        Copy-Item -LiteralPath $_.FullName -Destination $DstFile -Force
+    }
+    Get-ChildItem -LiteralPath $DstPath -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+        $DstRel = $_.FullName.Substring($DstPath.Length).TrimStart('\', '/')
+        if (-not $ExpectedFiles.Contains($DstRel)) {
+            Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 # 4. Optionally create dedicated Desktop shortcut (never touching official Antigravity.lnk)

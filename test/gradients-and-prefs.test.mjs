@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CUSTOM_GRADIENT_ID,
+  CUSTOM_WALLPAPER_ID,
   DEFAULT_CUSTOM_GRADIENT,
   GRADIENT_CATALOG,
   GRADIENT_CSS_VAR_KEYS,
@@ -12,6 +13,7 @@ import {
   buildGradientLayersCss,
   hexToRgb,
   isActiveGradientId,
+  isCustomWallpaperId,
   normalizeHexColor,
   resolveGradientSpec,
   sanitizeCustomGradient,
@@ -26,14 +28,18 @@ import {
   sanitizePrefs,
 } from '../src/shared/prefs.mjs';
 
-test('gradient catalog provides 12 curated pure-CSS presets plus solid and custom IDs', () => {
+test('gradient catalog provides 12 curated pure-CSS presets plus solid, custom gradient, and custom wallpaper IDs', () => {
   assert.equal(GRADIENT_CATALOG.length, 12);
-  assert.equal(GRADIENT_IDS.length, 14);
+  assert.equal(GRADIENT_IDS.length, 15);
   assert.equal(GRADIENT_IDS[0], SOLID_GRADIENT_ID);
-  assert.equal(GRADIENT_IDS.at(-1), CUSTOM_GRADIENT_ID);
+  assert.equal(GRADIENT_IDS.at(-2), CUSTOM_GRADIENT_ID);
+  assert.equal(GRADIENT_IDS.at(-1), CUSTOM_WALLPAPER_ID);
   assert.equal(isActiveGradientId('none'), false);
   assert.equal(isActiveGradientId('grad-aurora'), true);
   assert.equal(isActiveGradientId('grad-custom'), true);
+  assert.equal(isActiveGradientId('custom-image'), false);
+  assert.equal(isCustomWallpaperId('custom-image'), true);
+  assert.equal(isCustomWallpaperId('grad-aurora'), false);
   assert.equal(isActiveGradientId('wp-01'), false);
 });
 
@@ -95,6 +101,7 @@ test('sanitizePrefs rejects invalid keys/image wallpaper IDs and clamps numeric 
     enabled: false,
     gradient: 'wp-01',
     opacity: 150,
+    blur: 99,
     dim: -10,
     accent: 'emerald',
     radius: 'compact',
@@ -108,7 +115,10 @@ test('sanitizePrefs rejects invalid keys/image wallpaper IDs and clamps numeric 
   assert.equal(sanitized.enabled, false);
   assert.equal(sanitized.gradient, DEFAULT_PREFS.gradient);
   assert.equal(sanitized.opacity, 100);
+  assert.equal(sanitized.blur, 32);
   assert.equal(sanitized.dim, 0);
+  assert.equal(sanitizePrefs({ gradient: 'custom-image', blur: -5 }).gradient, 'custom-image');
+  assert.equal(sanitizePrefs({ gradient: 'custom-image', blur: -5 }).blur, 0);
   assert.equal(sanitized.accent, 'emerald');
   assert.equal(sanitized.radius, 'compact');
   assert.equal(sanitized.singleRowComposer, false);
