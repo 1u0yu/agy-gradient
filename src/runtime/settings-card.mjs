@@ -65,14 +65,13 @@ const SETTINGS_CARD_ALLOWED_MIME_SET = new Set(ALLOWED_WALLPAPER_MIMES);
 
 const SETTINGS_CARD_I18N = Object.freeze({
   zh: Object.freeze({
-    sectionTitle: 'AGY Gradient · 背景与液态玻璃',
+    sectionTitle: '背景与液态玻璃',
     reset: '恢复默认',
     enableBtn: '启用',
-    pausedTitle: 'AGY Gradient 外观已暂停',
+    pausedTitle: '外观美化已暂停',
     pausedDesc: '当前显示 Antigravity 原生界面，点击右侧开关即可恢复背景与液态玻璃效果。',
-    masterToggleAria: '启用或暂停 AGY Gradient 外观',
+    masterToggleAria: '启用或暂停背景与液态玻璃外观',
     backdropLabel: '背景样式',
-    backdropDesc: '纯 CSS 渐变或本地自定义壁纸，实时作用于全窗口',
     solid: '纯色',
     customGrad: '自定义渐变',
     customWp: '自定义壁纸',
@@ -106,14 +105,13 @@ const SETTINGS_CARD_I18N = Object.freeze({
     errReadFailed: '读取图片失败，请重试',
   }),
   en: Object.freeze({
-    sectionTitle: 'AGY Gradient · Backdrop & Liquid Glass',
+    sectionTitle: 'Backdrop & Liquid Glass',
     reset: 'Reset',
     enableBtn: 'Enable',
-    pausedTitle: 'AGY Gradient appearance is paused',
+    pausedTitle: 'Backdrop & Liquid Glass paused',
     pausedDesc: 'Native Antigravity styling is active. Re-enable anytime to restore backdrop and liquid glass.',
-    masterToggleAria: 'Enable or pause AGY Gradient appearance',
+    masterToggleAria: 'Enable or pause Backdrop & Liquid Glass appearance',
     backdropLabel: 'Backdrop',
-    backdropDesc: 'Pure-CSS gradients or local custom wallpaper applied live across the window',
     solid: 'Solid',
     customGrad: 'Custom Gradient',
     customWp: 'Custom Image',
@@ -465,9 +463,7 @@ export function createSettingsCardController({
     const bgRowHead = scCreateEl(d, 'div', 'ag-grad-set-row-head');
     const bgMeta = scCreateEl(d, 'div', 'ag-grad-set-meta');
     const backdropLabel = scCreateEl(d, 'span', 'ag-grad-set-label');
-    const backdropDesc = scCreateEl(d, 'span', 'ag-grad-set-desc');
     bgMeta.appendChild(backdropLabel);
-    bgMeta.appendChild(backdropDesc);
     bgRowHead.appendChild(bgMeta);
     bgRow.appendChild(bgRowHead);
 
@@ -927,7 +923,6 @@ export function createSettingsCardController({
       enableBtn,
       bgRow,
       backdropLabel,
-      backdropDesc,
       tiles,
       customGradBadge,
       wpTileImg,
@@ -1089,7 +1084,6 @@ export function createSettingsCardController({
 
     // Background selector tiles
     ui.backdropLabel.textContent = t('backdropLabel');
-    ui.backdropDesc.textContent = t('backdropDesc');
 
     const solidEntry = ui.tiles.get(SOLID_GRADIENT_ID);
     if (solidEntry) {
