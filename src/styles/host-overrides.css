@@ -1,0 +1,203 @@
+/* ==========================================================================
+ * AGY Gradient — Host Specificity Overrides (`host-overrides.css`)
+ * Minimal necessary !important rules ONLY here (strictly zero elsewhere).
+ * Outranks host Jetbox, Tailwind utilities, and inline geometry/surfaces.
+ * ========================================================================== */
+
+/* --- 1. Browser-Hole Safe Root & Sidebar Surfaces --- */
+html[data-ag-grad-active="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+html[data-ag-grad-active="on"] .bg-sidebar:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
+  background-color: var(--sidebar) !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
+  background-color: var(--ag-wp-sidebar) !important;
+}
+
+/* Prevent double-compounded translucent alpha on nested .bg-sidebar containers */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar .bg-sidebar:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Sticky sidebar section headers stay legible over scrolling conversation rows */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-sidebar-section-drop-id="main-section-header"], [data-sidebar-section-drop-id="standalone"], [style*="sticky"]).bg-sidebar,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar [data-testid="conversation-list-sidebar"] [data-testid="section-header"] .bg-sidebar {
+  background-color: var(--ag-wp-sidebar-sticky) !important;
+}
+
+/* --- 2. Composer Shell Prism Liquid Glass & Transparent Inner Card --- */
+html[data-ag-grad-active="on"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border) {
+  background-color: var(--ag-composer-card-bg, #FFFFFF) !important;
+  background-image: var(--ag-glass-bg) !important;
+  border: 1px solid var(--ag-seal-off-border, rgba(15, 23, 42, 0.11)) !important;
+  box-shadow: var(--ag-glass-rim), var(--ag-glass-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border):hover {
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  box-shadow: var(--ag-glass-rim), 0 14px 36px -10px rgba(15, 23, 42, 0.14), 0 3px 10px -2px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border):focus-within {
+  border-color: var(--ag-accent-border, rgba(37, 99, 168, 0.36)) !important;
+  box-shadow: var(--ag-glass-rim), 0 0 0 3px var(--ag-accent-soft, rgba(37, 99, 168, 0.12)), 0 14px 36px -10px var(--ag-accent-selection, rgba(37, 99, 168, 0.18)), var(--ag-glass-shadow) !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border) {
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border):hover {
+  border-color: rgba(255, 255, 255, 0.17) !important;
+  box-shadow: var(--ag-glass-rim), 0 18px 44px -10px rgba(0, 0, 0, 0.74), 0 3px 12px rgba(0, 0, 0, 0.42) !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border):focus-within {
+  border-color: var(--ag-accent-border, rgba(96, 165, 250, 0.40)) !important;
+  box-shadow: var(--ag-glass-rim), 0 0 0 3px var(--ag-accent-soft, rgba(96, 165, 250, 0.15)), 0 16px 40px -10px var(--ag-accent-selection, rgba(96, 165, 250, 0.22)), var(--ag-glass-shadow) !important;
+}
+
+/* Strip nested opaque card chrome inside composer (including Onyx theme variant) */
+html[data-ag-grad-active="on"] body[data-agy-theme][data-newux-theme="onyx"] .surface-composer > .surface-composer-card,
+html[data-ag-grad-active="on"] body[data-agy-theme][data-newux-theme="onyx"] .surface-composer:focus-within > .surface-composer-card,
+html[data-ag-grad-active="on"] #antigravity\.agentSidePanelInputBox .surface-composer-card,
+html[data-ag-grad-active="on"] #antigravity\.agentSidePanelInputBox:focus-within .surface-composer-card,
+html[data-ag-grad-active="on"] #antigravity\.agentSidePanelInputBox > div.bg-card:not([data-mention-menu]):not([role="listbox"]),
+html[data-ag-grad-active="on"] .surface-composer > .surface-composer-card,
+html[data-ag-grad-active="on"] .surface-composer-card.bg-card {
+  background-color: transparent !important;
+  border: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Preserve host voice pill visibility utility transitions */
+html[data-ag-grad-active="on"] [data-testid="voice-live-pill"].opacity-0 {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-ag-grad-active="on"] [data-testid="voice-live-pill"].opacity-100 {
+  opacity: 1 !important;
+}
+
+/* --- 3. Sidebar Selected Row Prism Liquid Glass --- */
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) :is(.agy-sidebar-row[data-selected="true"], [data-testid="conversation-row-sidebar"][data-selected="true"]) {
+  background-color: transparent !important;
+  --row-bg: transparent !important;
+  background-image: var(--ag-glass-pill-bg) !important;
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14)) !important;
+  border-color: transparent !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(.agy-sidebar-row[data-selected="true"], [data-testid="conversation-row-sidebar"][data-selected="true"]) {
+  background-color: transparent !important;
+  --row-bg: transparent !important;
+  background-image: var(--ag-glass-pill-bg) !important;
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  border-color: transparent !important;
+}
+
+/* --- 4. Accent --primary / --link Bindings --- */
+html[data-ag-grad-active="on"][data-ag-grad-accent]:not([data-ag-grad-accent="default"]),
+html[data-ag-grad-active="on"][data-ag-grad-accent]:not([data-ag-grad-accent="default"]) body,
+html[data-ag-grad-active="on"][data-ag-grad-accent]:not([data-ag-grad-accent="default"]) body[data-agy-theme],
+html[data-ag-grad-active="on"][data-ag-grad-accent]:not([data-ag-grad-accent="default"]) body[data-agy-theme].dark {
+  --primary: var(--ag-accent) !important;
+  --primary-foreground: var(--ag-accent-fg, #FFFFFF) !important;
+  --link: var(--ag-accent-link, var(--ag-accent)) !important;
+  --editor-selection-background: var(--ag-accent-selection) !important;
+}
+
+/* --- 5. Editor Font / Caret Safety & Native Typography Overrides --- */
+/* Bypass CJK size-adjust and autospace in editable inputs so IME / dictation carets stay aligned */
+html[data-ag-grad-active="on"] [contenteditable="true"],
+html[data-ag-grad-active="on"] [contenteditable="true"] :is(p, span, div, li),
+html[data-ag-grad-active="on"] [data-lexical-editor="true"],
+html[data-ag-grad-active="on"] [data-lexical-editor="true"] :is(p, span, div, span[data-lexical-text="true"]),
+html[data-ag-grad-active="on"] #antigravity\.agentSidePanelInputBox [data-lexical-editor="true"],
+html[data-ag-grad-active="on"] #antigravity\.agentSidePanelInputBox [data-lexical-editor="true"] span[data-lexical-text="true"],
+html[data-ag-grad-active="on"] [data-lexical-editor="true"] ~ p.pointer-events-none,
+html[data-ag-grad-active="on"] [data-composer],
+html[data-ag-grad-active="on"] .ProseMirror,
+html[data-ag-grad-active="on"] .ProseMirror :is(p, span),
+html[data-ag-grad-active="on"] textarea,
+html[data-ag-grad-active="on"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="hidden"]) {
+  font-family: var(--font-editor-sans) !important;
+  text-autospace: no-autospace !important;
+  text-spacing-trim: space-all !important;
+}
+
+html[data-ag-grad-active="on"] [data-lexical-editor="true"] ~ p.pointer-events-none {
+  opacity: 1 !important;
+  color: var(--placeholder, #85858E) !important;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) :is(p, li, blockquote) {
+  font-size: 14px !important;
+  color: var(--foreground) !important;
+}
+
+/* Preserve calm muted contrast inside expanded Thinking disclosures */
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) [data-testid="thinking-collapsible-trigger"] + div :is([data-markdown-root], p, li, blockquote, strong, b, h1, h2, h3, h4) {
+  color: #64646D !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-testid="thinking-collapsible-trigger"] + div :is([data-markdown-root], p, li, blockquote, strong, b, h1, h2, h3, h4) {
+  color: #87888F !important;
+}
+
+/* Monospace code integrity (never inherit CJK autospace or sans metrics) */
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], [data-testid="user-message-content"], .agy-user-bubble, .select-text, .prose, .markdown, article) :is(code, pre, pre :is(code, span), kbd, samp, .font-mono, [class*="language-"]) {
+  font-family: var(--font-mono) !important;
+  font-size: 12.8px !important;
+  text-autospace: no-autospace !important;
+  text-spacing-trim: space-all !important;
+}
+
+/* Auto-linked URLs inside composer & user bubbles */
+html[data-ag-grad-active="on"] [data-lexical-editor="true"] :is(a.text-link, a[href]),
+html[data-ag-grad-active="on"] [data-lexical-editor="true"] :is(a.text-link, a[href]) span[data-lexical-text="true"],
+html[data-ag-grad-active="on"] :is([data-testid="user-input-step"], [data-testid="user-message-content"], .agy-user-bubble) a[href],
+html[data-ag-grad-active="on"] :is([data-testid="user-input-step"], [data-testid="user-message-content"], .agy-user-bubble) a[href] span {
+  color: var(--link, var(--ag-accent)) !important;
+  text-decoration-line: underline !important;
+}
+
+/* Native settings cards & settings sidebar surface parity */
+html[data-ag-grad-active="on"] .agy-card {
+  background-color: var(--card) !important;
+  border-color: var(--card-border) !important;
+  box-shadow: var(--ag-card-shadow, 0 1px 2px rgba(15, 23, 42, 0.025)) !important;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-wallpaper="on"]):not([data-ag-grad-theme="dark"]) [data-testid="settings-sidebar"] {
+  background-color: #FFFFFF !important;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-wallpaper="on"])[data-ag-grad-theme="dark"] [data-testid="settings-sidebar"] {
+  background-color: #111114 !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [data-testid="settings-sidebar"] {
+  background-color: var(--ag-wp-sidebar) !important;
+}
+
+/* --- 6. Zero backdrop-filter on .surface-glass & Win32 --- */
+html[data-ag-grad-active="on"] .surface-glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-platform="win32"] :is(.bg-sidebar, [data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-overlay"], [data-testid="overview-panel"], #antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border, [data-mention-menu], [role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

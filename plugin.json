@@ -1,0 +1,10 @@
+{
+  "name": "agy-gradient",
+  "displayName": "AGY Gradient",
+  "version": "0.1.0",
+  "description": "Prism Liquid Glass UI, 12+ pure-CSS adaptive mesh gradients, and single-row composer bar for Google Antigravity Desktop. Zero app.asar patching, zero network telemetry.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "1u0yu"
+  }
+}

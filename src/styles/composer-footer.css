@@ -1,0 +1,453 @@
+/* ==========================================================================
+ * AGY Gradient — Single-Row Merged Liquid Glass Composer Bar (`composer-footer.css`)
+ * Layout (Order):
+ *   1: [+ Add context]  2: [Model ▾]  3: [Turbo/Permissions ▾]  4: [Extra Chips]
+ *   ... (margin-left: auto) ...  5: [Native Context Ring]  8: [Mic / Voice / Send]
+ * Standalone: keeps native model selector & context ring visible with Prism Glass polish.
+ * ========================================================================== */
+
+/* --- 1. Always-On Composer Control Polish (Voice Pill, High-Contrast Send, Triggers) --- */
+/* Subtle idle voice pill (Light & Dark symmetric) */
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"],
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) [data-testid="voice-live-pill"] {
+  background-color: #F4F4F5;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: none;
+  color: #52525B;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"]:hover,
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) [data-testid="voice-live-pill"]:hover {
+  background-color: #EAEAEE;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"] :is(span, svg) {
+  color: #52525B;
+}
+
+html[data-ag-grad-active="on"] #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"] svg {
+  fill: none;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"] :is(path, rect, circle, polygon):not([fill="none"]) {
+  fill: #52525B;
+}
+
+/* Dark idle voice pill: calm obsidian circle (#1F1F24) + crisp silver waveform (#D4D4DA) */
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"],
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-testid="voice-live-pill"] {
+  background-color: #1F1F24;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  color: #D4D4DA;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"]:hover,
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-testid="voice-live-pill"]:hover {
+  background-color: #28282F;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"] :is(span, svg) {
+  color: #D4D4DA;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] #antigravity\.agentSidePanelInputBox [data-testid="voice-live-pill"] :is(path, rect, circle, polygon):not([fill="none"]) {
+  fill: #D4D4DA;
+}
+
+/* High-contrast Send button: Light obsidian (#18181B) / Dark cool white (#F4F4F6) */
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) :is(#antigravity\.agentSidePanelInputBox, .agy-composer-footer) :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled) {
+  background-color: var(--ag-send-btn-bg, #18181B);
+  border: 1px solid var(--ag-send-btn-bg, #18181B);
+  box-shadow: none;
+  color: #FFFFFF;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) :is(#antigravity\.agentSidePanelInputBox, .agy-composer-footer) :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled):hover {
+  background-color: var(--ag-send-btn-hover-bg, #27272A);
+  border-color: var(--ag-send-btn-hover-bg, #27272A);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, .agy-composer-footer) :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled),
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body[data-agy-theme].dark :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled) {
+  background-color: var(--ag-send-btn-bg, #F4F4F6);
+  border: 1px solid var(--ag-send-btn-bg, #F4F4F6);
+  box-shadow: none;
+  color: #0D0D11;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, .agy-composer-footer) :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled):hover {
+  background-color: var(--ag-send-btn-hover-bg, #FFFFFF);
+  border-color: var(--ag-send-btn-hover-bg, #FFFFFF);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, .agy-composer-footer) :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled) :is(span, svg) {
+  color: #0D0D11;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, .agy-composer-footer) :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled) svg {
+  fill: none;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, .agy-composer-footer) :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled) :is(path, rect, circle, polygon):not([fill="none"]) {
+  fill: #0D0D11;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is(#antigravity\.agentSidePanelInputBox, .agy-composer-footer) :is(button[data-testid="send-button"], button[data-testid="input-send-button"], .agy-send-button):not(:disabled) :is(path, line, polyline)[stroke]:not([stroke="none"]) {
+  stroke: #0D0D11;
+}
+
+/* Native Model / Permissions / Context triggers get Prism Liquid Glass hover even when single-row is off */
+html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-testid="model-selector-trigger"], button[data-testid="permissions-selector-trigger"], button[data-testid="context-usage-indicator"]) {
+  border-radius: 999px;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-ag-grad-active="on"] .agy-composer-footer :is(button[data-testid="model-selector-trigger"], button[data-testid="permissions-selector-trigger"], button[data-testid="context-usage-indicator"]):is(:hover, :focus-visible, [aria-expanded="true"], [data-popup-open]) {
+  color: var(--foreground, var(--ag-ink));
+  background: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+/* --- 2. Single-Row Merged Liquid Glass Composer Bar --- */
+/* Composer inner shell proportions (excludes compact voice-dock & side-question) */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] [data-testid="agent-input-box"]:not([data-testid="voice-dock-composer"] *):not([data-testid="side-question-tab-content"] *) [data-ag-grad-footer-shell="1"] {
+  border-radius: calc(var(--ag-radius-composer, 22px) - 2px);
+  padding: 10px 10px 8px 12px;
+}
+
+/* Active merged footer row */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  column-gap: 4px;
+  row-gap: 4px;
+  padding: 4px 0 0;
+  min-height: 30px;
+}
+
+/* Unwrap left & right flex wrappers into unified single-row flex formatting context */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] > [data-ag-grad-footer-left="1"],
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] > [data-ag-grad-footer-right="1"] {
+  display: contents;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"]::after {
+  display: none;
+  content: none;
+}
+
+/* Keep hidden file inputs out of flex gap */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] > [data-ag-grad-footer-left="1"] > input[type="file"] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  min-width: 0;
+  max-width: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+/* Order 1: [+ Add context] borderless pill -> Prism Liquid Glass lens on hover */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] [data-ag-grad-add-ctx="1"] {
+  order: 1;
+  margin-left: 0;
+  margin-right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--secondary-foreground, var(--ag-secondary));
+  background-color: transparent;
+  box-shadow: none;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"]:not([data-ag-grad-dock-tier="tight"]):not([data-ag-grad-dock-tier="icon"]) [data-ag-grad-add-ctx="1"][aria-label]:not([aria-label=""]) {
+  width: auto;
+  padding: 0 7.5px 0 6px;
+  gap: 4px;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"]:not([data-ag-grad-dock-tier="tight"]):not([data-ag-grad-dock-tier="icon"]) [data-ag-grad-add-ctx="1"][aria-label]:not([aria-label=""])::after {
+  content: attr(aria-label);
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 16px;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] [data-ag-grad-add-ctx="1"] svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] [data-ag-grad-add-ctx="1"]:active {
+  transform: scale(0.97);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] [data-ag-grad-add-ctx="1"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--foreground, var(--ag-ink));
+  background: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+/* Collapse [+ Add context] to 28x28 circular [+] in tight/icon tiers */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"]:is([data-ag-grad-dock-tier="tight"], [data-ag-grad-dock-tier="icon"]) [data-ag-grad-add-ctx="1"] {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  gap: 0;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"]:is([data-ag-grad-dock-tier="tight"], [data-ag-grad-dock-tier="icon"]) [data-ag-grad-add-ctx="1"]::after {
+  content: none;
+}
+
+/* Order 2: Native Model Selector Wrapper & Trigger (borderless -> Prism Glass lens) */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] [data-ag-grad-model-wrap="1"] {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 22em;
+  flex: 0 1 auto;
+  margin: 0;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="model-selector-trigger"] {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 9px;
+  border: none;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--secondary-foreground, var(--ag-secondary));
+  background-color: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="model-selector-trigger"] > span,
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="model-selector-trigger"] .truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="model-selector-trigger"] svg {
+  flex-shrink: 0;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="model-selector-trigger"]:active {
+  transform: scale(0.97);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="model-selector-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-popup-open]) {
+  color: var(--foreground, var(--ag-ink));
+  background: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+/* Progressive graceful truncation for native model selector across dock tiers */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"][data-ag-grad-dock-tier="compact"] [data-ag-grad-model-wrap="1"] {
+  max-width: 15em;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"][data-ag-grad-dock-tier="tight"] [data-ag-grad-model-wrap="1"] {
+  max-width: 10.5em;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"][data-ag-grad-dock-tier="tight"] button[data-testid="model-selector-trigger"] {
+  padding: 0 7px;
+  gap: 4px;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"][data-ag-grad-dock-tier="icon"] [data-ag-grad-model-wrap="1"] {
+  max-width: 7.5em;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"][data-ag-grad-dock-tier="icon"] button[data-testid="model-selector-trigger"] {
+  padding: 0 6px;
+  gap: 3.5px;
+}
+
+/* Order 3: Permissions ('Turbo' / 'Fast') borderless -> Prism Glass lens pill */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="permissions-selector-trigger"] {
+  order: 3;
+  margin-left: 0;
+  margin-right: 0;
+  flex-shrink: 0;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  padding: 0 9px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 16px;
+  gap: 4px;
+  color: var(--secondary-foreground, var(--ag-secondary));
+  background-color: transparent;
+  box-shadow: none;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="permissions-selector-trigger"]:active {
+  transform: scale(0.97);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="permissions-selector-trigger"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-popup-open]) {
+  color: var(--foreground, var(--ag-ink));
+  background: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"][data-ag-grad-dock-tier="tight"] button[data-testid="permissions-selector-trigger"] {
+  padding: 0 7px;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"][data-ag-grad-dock-tier="icon"] button[data-testid="permissions-selector-trigger"] {
+  padding: 0 6px;
+}
+
+/* Order 4: Extra native chips inside left group */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] > [data-ag-grad-footer-left="1"] > :not([data-ag-grad-add-ctx="1"], [data-ag-grad-model-wrap="1"], button[data-testid="model-selector-trigger"], button[data-testid="permissions-selector-trigger"], button[data-testid="context-usage-indicator"], input, [data-base-ui-focus-guard], [data-floating-ui-focus-guard], [data-radix-focus-guard], [aria-owns], span[aria-hidden="true"]:empty) {
+  order: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  min-width: 0;
+  max-width: 14em;
+  flex: 0 1 auto;
+  border-radius: 999px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  line-height: 16px;
+  background-color: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] > [data-ag-grad-footer-left="1"] > :not([data-ag-grad-add-ctx="1"], [data-ag-grad-model-wrap="1"], button[data-testid="model-selector-trigger"], button[data-testid="permissions-selector-trigger"], button[data-testid="context-usage-indicator"], input, [data-base-ui-focus-guard], [data-floating-ui-focus-guard], [data-radix-focus-guard], [aria-owns], span[aria-hidden="true"]:empty):is(:hover, :focus-visible) {
+  background: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+/* Order 5: Native Context Usage Indicator (kept visible, pushed right via margin-left: auto) */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] > [data-ag-grad-footer-right="1"] > button[data-testid="context-usage-indicator"],
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="context-usage-indicator"] {
+  order: 5;
+  margin-left: auto;
+  margin-right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--secondary-foreground, var(--ag-secondary));
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="context-usage-indicator"]:active {
+  transform: scale(0.97);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="context-usage-indicator"]:is(:hover, :focus-visible, [aria-expanded="true"], [data-popup-open]) {
+  color: var(--foreground, var(--ag-ink));
+  background: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+/* Order 8: Right Actions (Mic, Voice, Send / Cancel) */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] > [data-ag-grad-footer-right="1"] > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] > [data-ag-grad-footer-right="1"] button:not([data-testid="context-usage-indicator"]) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] [data-ag-grad-right-action] {
+  order: 8;
+  margin-left: 0;
+  flex-shrink: 0;
+}
+
+/* Push first right action to trailing edge when native context ring is absent */
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"]:not([data-ag-grad-has-ctx="1"]) [data-ag-grad-right-action="first"] {
+  margin-left: auto;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] :is(button[data-testid="voice-start-button"], button[data-testid="input-cancel-button"], button[data-testid="input-send-button"], button[data-testid="send-button"]) {
+  height: 28px;
+  width: 28px;
+  border-radius: 999px;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-single-row="on"] .agy-composer-footer[data-ag-grad-footer-active="1"] button[data-testid="voice-start-button"]:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--ag-glass-lens-bg, var(--ag-glass-pill-hover, var(--ag-pill-bg-hover)));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+/* --- 3. Motion Preferences --- */
+html[data-ag-grad-active="on"][data-ag-grad-motion="reduced"] .agy-composer-footer * {
+  transition-duration: 80ms;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-motion="off"] .agy-composer-footer * {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ag-grad-active="on"] .agy-composer-footer * {
+    animation: none;
+    transition: none;
+  }
+}

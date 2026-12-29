@@ -1,0 +1,31 @@
+{
+  "name": "agy-gradient",
+  "version": "0.1.0",
+  "description": "Prism Liquid Glass & pure-CSS mesh gradient theme engine with single-row composer bar for Google Antigravity Desktop — zero app.asar patching, zero external telemetry, zero bundled images.",
+  "type": "module",
+  "license": "MIT",
+  "author": "1u0yu",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "agy-gradient": "./bin/agy-gradient.mjs"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "status": "node bin/agy-gradient.mjs status",
+    "doctor": "node bin/agy-gradient.mjs doctor",
+    "probe:host": "node scripts/probe-host.mjs",
+    "sidecar": "node sidecars/gradient_studio/main.mjs"
+  },
+  "keywords": [
+    "antigravity",
+    "google-antigravity",
+    "theme",
+    "liquid-glass",
+    "gradient",
+    "plugin",
+    "sidecar"
+  ]
+}

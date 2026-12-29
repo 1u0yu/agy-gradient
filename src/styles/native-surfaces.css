@@ -1,0 +1,816 @@
+/* ==========================================================================
+ * AGY Gradient — Native Antigravity Desktop 2.43+ Surfaces (`native-surfaces.css`)
+ * Comprehensive Prism Liquid Glass styling across every standalone native view:
+ * Home/Welcome, Topbar, Sidebar, Overview Panel (docked & floating), Aux Pane,
+ * Chat Stream, Settings & Plugins, and Floating Dialogs / Menus / Popovers.
+ * ========================================================================== */
+
+/* --- 1. Native Home / Welcome Page --- */
+html[data-ag-grad-active="on"] :is([data-testid="home-view"], [data-testid="welcome-view"], [data-testid="empty-state"]) {
+  --home-glow: transparent;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] :is([data-testid="home-view"], [data-testid="welcome-view"], [data-testid="empty-state"]) {
+  background-color: transparent;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="home-view"], [data-testid="welcome-view"]) :is(.agy-card, button[data-testid^="welcome-"], button[data-testid^="home-"], a[data-testid^="welcome-"]) {
+  border-radius: var(--ag-radius-xl, 12px);
+  background-image: var(--ag-glass-panel);
+  --ag-card-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+  box-shadow: var(--ag-card-shadow);
+  transition: background-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), transform var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="home-view"], [data-testid="welcome-view"]) :is(.agy-card, button[data-testid^="welcome-"], button[data-testid^="home-"], a[data-testid^="welcome-"]):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover);
+  --ag-card-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+  box-shadow: var(--ag-card-shadow);
+}
+
+/* --- 2. Native Topbar & Window Controls --- */
+html[data-ag-grad-active="on"] [data-main-content-header] [data-testid="breadcrumb-segment"] {
+  height: 25px;
+  padding-inline: 9px;
+  border-radius: var(--ag-radius-xl, 12px);
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  transition: background-color 140ms ease, box-shadow 160ms ease, color 140ms ease;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-testid="toggle-overview-panel"], [data-testid="toggle-aux-sidebar"], [data-testid="window-control-minimize"], [data-testid="window-control-maximize"]) {
+  border-radius: var(--ag-radius-xl, 12px);
+  transition: background-color 140ms ease, box-shadow 160ms ease, color 140ms ease;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="toggle-overview-panel"], [data-testid="toggle-aux-sidebar"]).bg-secondary {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  color: var(--foreground, var(--ag-ink));
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14));
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is([data-testid="toggle-overview-panel"], [data-testid="toggle-aux-sidebar"]).bg-secondary {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html[data-ag-grad-active="on"] [data-main-content-header] [data-testid="breadcrumb-segment"]:is(:hover, :focus-visible),
+html[data-ag-grad-active="on"] [data-main-content-header] [data-testid="pane-titlebar-toolbar"] :is(button, a):not(:disabled):not(.pointer-events-none):is(:hover, :focus-visible),
+html[data-ag-grad-active="on"] :is([data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-testid="toggle-overview-panel"], [data-testid="toggle-aux-sidebar"], [data-testid="window-control-minimize"], [data-testid="window-control-maximize"], button.agy-button-icon-lg:not([data-testid="context-usage-indicator"])):not(:disabled):not(.pointer-events-none):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-hover);
+  color: var(--foreground, var(--ag-ink));
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14));
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-main-content-header] [data-testid="breadcrumb-segment"]:is(:hover, :focus-visible),
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-main-content-header] [data-testid="pane-titlebar-toolbar"] :is(button, a):not(:disabled):not(.pointer-events-none):is(:hover, :focus-visible),
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is([data-testid="app-logo-menu-trigger"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-testid="toggle-overview-panel"], [data-testid="toggle-aux-sidebar"], [data-testid="window-control-minimize"], [data-testid="window-control-maximize"], button.agy-button-icon-lg:not([data-testid="context-usage-indicator"])):not(:disabled):not(.pointer-events-none):is(:hover, :focus-visible) {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* --- 3. Native Sidebar (Scroll Performance, Prism Glass & Spatial Hierarchy) --- */
+html[data-ag-grad-active="on"] [data-testid="conversation-list-sidebar"] {
+  contain: layout style;
+}
+
+html[data-ag-grad-active="on"] [data-testid="conversation-row-sidebar"] {
+  contain: layout style;
+  overflow: hidden;
+}
+
+html[data-ag-grad-active="on"] [data-testid="conversation-row-sidebar"] .truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Unified 14px / 400 sidebar typography (matches main stream rhythm) */
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-navigation-items"] a, [data-testid="sidebar-navigation-items"] button, [data-testid="settings-button"], [data-testid="conversation-row-sidebar"], .agy-sidebar-row, button[data-testid="project-header"], button[data-project-card="true"]),
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-navigation-items"] a, [data-testid="sidebar-navigation-items"] button, [data-testid="settings-button"], button[data-testid="project-header"], button[data-project-card="true"]) span.truncate,
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row) .truncate,
+html[data-ag-grad-active="on"] body aside :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row) .truncate,
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-row-sidebar"][data-selected="true"],
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-active="true"], [data-active=""]),
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-active="true"], [data-active=""]) span.truncate {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-shadow: none;
+  color: var(--ag-sidebar-fg, var(--foreground));
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar .group\/section-header :is(h2, button, span.truncate),
+html[data-ag-grad-active="on"] body .bg-sidebar :is(.text-muted-foreground, .text-muted, [class*="text-[11px]"], .uppercase, .text-xs),
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row) :is(span.text-sm.opacity-60, .opacity-60, .text-xs) {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-shadow: none;
+  opacity: 1;
+  color: var(--ag-sidebar-muted-fg, var(--muted-foreground));
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Primary sidebar nav items (+ New conversation, Automations, Projects, Plugins, Settings) */
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]),
+html[data-ag-grad-active="on"] body[data-agy-theme] .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]) {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: var(--ag-radius-xl, 12px);
+  transition: background-color 140ms ease, box-shadow 160ms ease, color 140ms ease;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is(:hover, :focus-visible),
+html[data-ag-grad-active="on"] body[data-agy-theme] .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  border-color: transparent;
+  box-shadow: var(--ag-glass-rim), 0 2px 8px -2px rgba(15, 32, 68, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is([data-active="true"], [aria-current="page"], .bg-sidebar-secondary),
+html[data-ag-grad-active="on"] body[data-agy-theme] .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is([data-active="true"], [aria-current="page"], .bg-sidebar-secondary) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  border-color: transparent;
+  box-shadow: var(--ag-glass-rim), 0 2px 8px -2px rgba(15, 32, 68, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  color: var(--ag-strong, var(--foreground));
+  font-weight: 500;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is([data-active="true"], [aria-current="page"], .bg-sidebar-secondary):hover,
+html[data-ag-grad-active="on"] body[data-agy-theme] .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is([data-active="true"], [aria-current="page"], .bg-sidebar-secondary):hover {
+  background-image: var(--ag-glass-pill-hover);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is(:hover, :focus-visible, [data-active="true"], [aria-current="page"], .bg-sidebar-secondary),
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body[data-agy-theme] .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is(:hover, :focus-visible, [data-active="true"], [aria-current="page"], .bg-sidebar-secondary) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  border-color: transparent;
+  box-shadow: var(--ag-glass-rim), 0 3px 10px -2px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is([data-active="true"], [aria-current="page"], .bg-sidebar-secondary):hover,
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body[data-agy-theme] .bg-sidebar :is([data-testid="sidebar-navigation-items"] :is(a, button), [data-testid="settings-button"]):is([data-active="true"], [aria-current="page"], .bg-sidebar-secondary):hover {
+  background-image: var(--ag-glass-pill-hover);
+}
+
+/* Project folders, conversation rows, show-more buttons & section action icons */
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-testid="conversation-row-sidebar"], button[data-testid="project-header"], button.rounded-\[7px\]) {
+  border-radius: var(--ag-radius-xl, 12px);
+  transition: background-color 140ms ease, box-shadow 160ms ease, color 140ms ease;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-testid="conversation-row-sidebar"]:not([data-selected="true"]), button[data-testid="project-header"], button.rounded-\[7px\]):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.11));
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] [data-testid="conversation-row-sidebar"][data-selected="true"]:hover {
+  background-image: var(--ag-glass-pill-hover);
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a).agy-button-icon):not(:disabled):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-hover);
+  color: var(--foreground, var(--ag-ink));
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14));
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-testid="conversation-row-sidebar"]:not([data-selected="true"]), button[data-testid="project-header"], button.rounded-\[7px\]):is(:hover, :focus-visible) {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.11);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] body .bg-sidebar :is([data-testid="sidebar-add-project-button"], [data-testid="customize-sidebar-button"], [data-testid="conversation-list-sidebar"] :is(button, a).agy-button-icon):not(:disabled):is(:hover, :focus-visible) {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-sidebar-section-drop-id="main-section-header"], [data-sidebar-section-drop-id="standalone"]) {
+  border-radius: var(--ag-radius-md, 8px);
+}
+
+/* Native Sidebar Spatial Hierarchy */
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] button[data-testid="project-header"],
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] button[data-testid="project-header"] span.truncate {
+  font-weight: 500;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-drop-id]:where(:not([data-sidebar-section-drop-id="main-section-header"]):not([data-sidebar-section-drop-id="standalone"])),
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-id]:where(:not([data-sidebar-section-id="pinned"])) {
+  padding-block: 0;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-drop-id]:where(:not([data-sidebar-section-drop-id="main-section-header"]):not([data-sidebar-section-drop-id="standalone"])) > div {
+  padding-block: 12px 2px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-drop-id="main-section-header"] + div[data-sidebar-section-drop-id] > div {
+  padding-top: 3px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-drop-id]:where(:not([data-sidebar-section-drop-id="main-section-header"])) + div[data-sidebar-section-drop-id]:where(:not([data-sidebar-section-drop-id="main-section-header"])) > div {
+  padding-top: 4px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-drop-id] button[data-testid="project-header"] {
+  min-height: 27px;
+  border-radius: var(--ag-radius-xl, 12px);
+  padding-block: 3.5px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-id]:where(:not([data-sidebar-section-id="standalone"]):not([data-sidebar-section-id="pinned"])) > div {
+  padding-block: 0 1px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-drop-id]:where(:not([data-sidebar-section-drop-id="main-section-header"])) + div[data-sidebar-section-id]:where(:not([data-sidebar-section-id="standalone"]):not([data-sidebar-section-id="pinned"])) > div {
+  padding-top: 1px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-id]:where(:not([data-sidebar-section-id="standalone"]):not([data-sidebar-section-id="pinned"])) [data-testid="conversation-row-sidebar"]:not([data-pinned="true"]) {
+  min-height: 25px;
+  border-radius: var(--ag-radius-xl, 12px);
+  padding-block: 2.5px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-id="standalone"] > div {
+  padding-block: 0 1px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div:where(:not([data-sidebar-section-id="standalone"])) + div[data-sidebar-section-id="standalone"] > div {
+  padding-top: 3px;
+}
+
+html[data-ag-grad-active="on"] body .bg-sidebar [data-testid="conversation-list-sidebar"] div[data-sidebar-section-id="standalone"] [data-testid="conversation-row-sidebar"]:not([data-pinned="true"]) {
+  min-height: 27px;
+  border-radius: var(--ag-radius-xl, 12px);
+  padding-block: 3.5px;
+}
+
+html[data-ag-grad-active="on"] [data-testid="conversation-row-sidebar"][data-pinned="true"] {
+  align-items: center;
+}
+
+/* --- 4. Native Overview Panel (Docked & Narrow-Window Floating Overlay) --- */
+/* Solid mode subtle cool tint on docked host containers */
+html[data-ag-grad-active="on"]:not([data-ag-grad-wallpaper="on"]):not([data-ag-grad-theme="dark"]) body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) :is([data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"]) {
+  background: linear-gradient(180deg, #F2F5FB 0%, #EBF0F8 100%);
+  border-color: var(--border);
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-wallpaper="on"])[data-ag-grad-theme="dark"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) :is([data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"]) {
+  background: linear-gradient(180deg, #10121A 0%, #0C0E15 100%);
+  border-color: var(--border);
+}
+
+/* Wallpaper mode single translucent glass wash on docked host-sibling & v2.43+ host-gutter */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) :is([data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"]) {
+  background-color: var(--ag-wp-panel);
+  border-color: var(--border);
+}
+
+/* Narrow-window floating Overview overlay: high-opacity Prism Liquid Glass preventing bleed-through */
+html[data-ag-grad-active="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) [data-testid="overview-panel-host-overlay"] {
+  background-color: var(--ag-wp-drawer, var(--ag-panel));
+  background-image: var(--ag-glass-panel);
+  border-color: var(--border);
+  box-shadow: var(--ag-glass-rim), var(--ag-glass-shadow);
+}
+
+/* Inner overview panel always transparent (no double-alpha muddiness, zero Studio marker dependency) */
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] {
+  contain: style;
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] > div.overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(135, 136, 143, 0.28) transparent;
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] > div.overflow-y-auto::-webkit-scrollbar {
+  display: block;
+  width: 4px;
+  height: 4px;
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] > div.overflow-y-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] > div.overflow-y-auto::-webkit-scrollbar-thumb {
+  background-color: rgba(135, 136, 143, 0.24);
+  border-radius: var(--ag-radius-pill);
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] > div.overflow-y-auto:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(135, 136, 143, 0.42);
+}
+
+/* Native Overview rows (review / files / terminal / browser / plugins) & customize trigger */
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] [data-testid^="overview-panel-row-"],
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] [data-testid="overview-panel-customize-trigger"] {
+  border-radius: var(--ag-radius-lg, 10px);
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  transition: background-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] [data-testid^="overview-panel-row-"]:is(:hover, :focus-visible),
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] [data-testid="overview-panel-customize-trigger"]:is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  color: var(--foreground, var(--ag-ink));
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.12));
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] [data-testid^="overview-panel-row-"]:is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]) {
+  background-color: transparent;
+  background-image: var(--ag-glass-lens-bg);
+  color: var(--foreground, var(--ag-ink));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-testid="overview-panel"] [data-testid^="overview-panel-row-"]:is(:hover, :focus-visible),
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-testid="overview-panel"] [data-testid="overview-panel-customize-trigger"]:is(:hover, :focus-visible) {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Native Overview collapsible sections (Artifacts, Subagents, Background tasks) */
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] :is(button[aria-expanded], [data-testid="subagent-group-collapsible"]) {
+  border-radius: var(--ag-radius-md, 8px);
+  font-family: var(--font-sans);
+  transition: background-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] :is(button[aria-expanded], [data-testid="subagent-group-collapsible"]):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.11));
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] :is(button[aria-expanded="true"] + div, [data-testid="subagent-group-collapsible"] + div) :is(a, button, [role="button"]) {
+  border-radius: var(--ag-radius-md, 8px);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="overview-panel"] :is(button[aria-expanded="true"] + div, [data-testid="subagent-group-collapsible"] + div) :is(a, button, [role="button"]):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.11));
+}
+
+/* --- 5. Native Aux Pane & Subagent Tab Strip --- */
+html[data-ag-grad-active="on"] [data-testid="aux-pane-split"] {
+  border-color: var(--border);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) [data-testid="aux-pane-split"] [data-testid="subagent-tab-conversation"] {
+  background-color: transparent;
+}
+
+html[data-ag-grad-active="on"] [data-testid="side-panel-tab-strip-scroller"] :is(button, a, [role="tab"]) {
+  border-radius: var(--ag-radius-lg, 10px);
+  transition: background-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="side-panel-tab-strip-scroller"] :is(button, a, [role="tab"]):not(:disabled):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  color: var(--foreground, var(--ag-ink));
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.12));
+}
+
+html[data-ag-grad-active="on"] [data-testid="side-panel-tab-strip-scroller"] :is(button, a, [role="tab"]):is([aria-selected="true"], [data-active="true"], [data-state="active"]) {
+  background-color: transparent;
+  background-image: var(--ag-glass-lens-bg);
+  color: var(--foreground, var(--ag-ink));
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+/* --- 6. Native Chat Stream (Bubbles, Prose, Code, Tables, Thinking/Tools, Typeahead) --- */
+/* Liquid Glass User Bubble */
+html[data-ag-grad-active="on"] [data-testid="user-input-step"],
+html[data-ag-grad-active="on"] .agy-user-bubble {
+  --card: var(--ag-user-bubble);
+  --color-card: var(--ag-user-bubble);
+  --card-border: transparent;
+  --color-card-border: transparent;
+}
+
+html[data-ag-grad-active="on"] body[data-agy-theme] .agy-user-bubble:not(.agy-user-bubble-tinted),
+html[data-ag-grad-active="on"] body[data-agy-theme] .agy-user-bubble.p-1\.5:not(.agy-user-bubble-tinted),
+html[data-ag-grad-active="on"] .agy-user-bubble:not(.agy-user-bubble-tinted) {
+  background-color: var(--ag-user-bubble);
+  background-image: var(--ag-glass-bubble);
+  border: none;
+  border-radius: var(--ag-radius-bubble, 18px);
+  box-shadow: var(--ag-glass-pill-shadow);
+  padding: 7px 14px;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="user-input-step"], [data-testid="user-message-content"], .agy-user-bubble),
+html[data-ag-grad-active="on"] :is([data-testid="user-input-step"], [data-testid="user-message-content"], .agy-user-bubble) :is(p, span, div, li, .select-text):not(code):not(pre):not(.font-mono):not([data-testid="skill-scope-item-pill"]):not([data-testid="skill-scope-item-pill"] *):not(bdi.context-scope-mention *):not(.katex):not(.katex *):not(.katex-display):not(.katex-display *):not(math):not(math *) {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="user-message-content"], .agy-user-bubble) {
+  text-wrap: pretty;
+  line-break: strict;
+  text-autospace: normal;
+  text-spacing-trim: normal;
+}
+
+/* AI Prose & CJK Typography */
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .select-text, .prose, .markdown, article),
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .select-text, .prose, .markdown, article) :is(p, li, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, td, th, span, strong, b, em):not(.katex):not(.katex *):not(.katex-display):not(.katex-display *):not(math):not(math *):not(.math-inline):not(.math-inline *):not(.math-display):not(.math-display *) {
+  font-family: var(--font-sans);
+  font-variant-numeric: normal;
+  letter-spacing: 0;
+  text-shadow: none;
+  text-autospace: normal;
+  text-spacing-trim: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .select-text, .prose, .markdown, article) :is(p, li, ul, ol, blockquote, td, th) {
+  font-weight: 400;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) :is(strong, b, h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) :is(p, li, blockquote) {
+  line-height: 1.65;
+  text-wrap: pretty;
+  line-break: strict;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) :is(ul, ol) {
+  margin-top: 0.45em;
+  margin-bottom: 0.65em;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) li + li {
+  margin-top: 0.42em;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) :is(h1, h2, h3, h4) {
+  line-height: 1.45;
+  margin-top: 1.05em;
+  margin-bottom: 0.45em;
+  text-wrap: balance;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) h2 {
+  font-size: 15.5px;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) h3 {
+  font-size: 14.5px;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], .prose, .markdown) a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 42%, transparent);
+  text-underline-offset: 3px;
+}
+
+/* Inline Code & File Mention Pills */
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .select-text, .prose, .markdown) :is(:not(pre) > code, bdi.context-scope-mention) {
+  margin-inline: 1.5px;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .select-text, .prose, .markdown) :is(:not(pre) > code, bdi.context-scope-mention):first-child {
+  margin-inline-start: 0;
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) :is([data-testid="planner-response-text"], [data-markdown-root], .select-text, .prose, .markdown) :not(pre) > code {
+  background-color: rgba(244, 244, 246, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 5px;
+  padding: 0.08em 0.34em;
+  color: #18181B;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] :is([data-testid="planner-response-text"], [data-markdown-root], .select-text, .prose, .markdown) :not(pre) > code {
+  background-color: rgba(28, 30, 40, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 5px;
+  padding: 0.08em 0.34em;
+  color: #F4F4F6;
+}
+
+/* High-Contrast Code Blocks over Translucent Chat Canvas */
+html[data-ag-grad-active="on"] :is([data-markdown-root] pre, .prose pre, .markdown pre, .code-block) {
+  background-color: var(--ag-wp-code, var(--muted));
+  border: 1px solid var(--border);
+  border-radius: var(--ag-radius-xl, 12px);
+}
+
+/* Markdown Tables */
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--ag-radius-lg, 10px);
+  overflow: hidden;
+  background-color: var(--ag-wp-card, var(--card));
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) thead th {
+  background-image: var(--ag-glass-trough-bg);
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) tbody td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) tbody tr:last-child td {
+  border-bottom: none;
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="planner-response-text"], [data-markdown-root], .prose, .markdown) tbody tr:hover td {
+  background-color: var(--ag-row-hover);
+}
+
+/* Thinking & Tool Group Collapsible Triggers + Expanded Cards */
+html[data-ag-grad-active="on"] :is(button[data-testid="worked-for-collapsible"], button[data-testid="tool-group-collapsible"], button[data-testid="progress-updates-collapsible"], [data-testid="thinking-collapsible-trigger"], [data-testid="ephemeral-tool-status"]) {
+  border-radius: var(--ag-radius-md, 8px);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  transition: opacity var(--ag-motion-fast), color var(--ag-motion-fast), background-color var(--ag-motion-fast), box-shadow var(--ag-motion-base);
+}
+
+html[data-ag-grad-active="on"] :is(button[data-testid="worked-for-collapsible"], button[data-testid="tool-group-collapsible"], button[data-testid="progress-updates-collapsible"], [data-testid="thinking-collapsible-trigger"]):is(:hover, :focus-visible) {
+  color: var(--foreground);
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.11));
+}
+
+html[data-ag-grad-active="on"] [data-testid="thinking-collapsible-trigger"] + div :is([data-markdown-root], p, li, blockquote) {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+html[data-ag-grad-active="on"] [data-testid="tool-group-collapsible"][aria-expanded="true"] + div {
+  margin: 4px 4px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--ag-radius-lg, 10px);
+  background-color: var(--ag-wp-card, var(--card));
+  background-image: var(--ag-glass-panel);
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+  font-size: 13px;
+}
+
+html[data-ag-grad-active="on"] [data-testid="tool-group-collapsible"][aria-expanded="true"] + div > div > div + div {
+  border-top: 1px solid var(--border);
+}
+
+/* Liquid Glass / and @ Typeahead Mention Menu */
+html[data-ag-grad-active="on"] #antigravity\.agentSidePanelInputBox > [data-mention-menu],
+html[data-ag-grad-active="on"] [data-mention-menu] {
+  border-radius: var(--ag-radius-2xl, 16px);
+  background-color: var(--ag-wp-floating, #FFFFFF);
+  background-image: var(--ag-glass-panel);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: var(--ag-glass-rim), var(--ag-glass-shadow);
+  color: var(--ag-ink, #18181B);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] #antigravity\.agentSidePanelInputBox > [data-mention-menu],
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-mention-menu] {
+  background-color: var(--ag-wp-floating, #131317);
+  border-color: rgba(255, 255, 255, 0.11);
+  color: var(--ag-ink, #F4F4F6);
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-platform="win32"]):not([data-ag-grad-motion="off"]) :is(#antigravity\.agentSidePanelInputBox > [data-mention-menu], [data-mention-menu]) {
+  background-color: transparent;
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+}
+
+html[data-ag-grad-active="on"] [data-mention-menu] [data-testid="menu-option-label"] {
+  color: var(--ag-ink, var(--foreground));
+  font-weight: 500;
+}
+
+html[data-ag-grad-active="on"] [data-mention-menu] :is([data-testid="menu-option-description"], [data-testid="menu-option-trailing-label"], [data-testid="mention-menu-searching-row"], [data-testid="mention-menu-searching-row"] span, [data-testid="mention-menu-footer"], [data-testid="mention-menu-footer"] span, .text-secondary-foreground, .text-secondary-foreground svg) {
+  color: var(--ag-muted, var(--muted-foreground));
+}
+
+html[data-ag-grad-active="on"] [data-mention-menu] [role="option"]:is([aria-selected="true"], :hover) {
+  border-radius: var(--ag-radius-md, 8px);
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim);
+}
+
+/* --- 7. Native Settings & Plugins Pages --- */
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] {
+  border-right: 1px solid var(--border);
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] > div.overflow-y-auto {
+  padding-top: 14px;
+  padding-bottom: 12px;
+  gap: 0;
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] :is(h1, h2) {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--ag-muted);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] button[data-testid^="settings-nav-item-"]:not([data-testid="settings-nav-item-Account"]) {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: var(--ag-radius-lg, 10px);
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--foreground);
+  transition: background-color var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] button[data-testid^="settings-nav-item-"]:not(.bg-sidebar-secondary):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.12));
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] button[data-testid^="settings-nav-item-"].bg-sidebar-secondary {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14));
+  color: var(--ag-strong, var(--foreground));
+  font-weight: 500;
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] button[data-testid^="settings-nav-item-"].bg-sidebar-secondary:hover {
+  background-image: var(--ag-glass-pill-hover);
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] button[data-testid="settings-nav-item-Account"] div.flex-col > span:first-child {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] button[data-testid="settings-nav-item-Account"] div.flex-col > span:nth-child(2) {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ag-subtle);
+}
+
+html[data-ag-grad-active="on"] [data-testid="settings-sidebar"] > div.border-t {
+  border-top-color: var(--border);
+}
+
+/* Native Settings & Plugin Cards (.agy-card) */
+html[data-ag-grad-active="on"] .agy-card,
+html[data-ag-grad-active="on"] body[data-agy-theme] .agy-card {
+  border-radius: var(--ag-radius-xl, 12px);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] .agy-card {
+  background-image: var(--ag-glass-panel);
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+}
+
+html[data-ag-grad-active="on"] .agy-card div.flex-1.flex-col > div.flex.items-center > span:first-child:not([data-testid="settings-row-badge"]):not(.text-muted-foreground) {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] .agy-card span.text-sm.text-muted-foreground {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.48;
+  color: var(--muted-foreground);
+}
+
+/* Native Switch & Range Sliders */
+html[data-ag-grad-active="on"] button[role="switch"][aria-checked="true"],
+html[data-ag-grad-active="on"] body[data-agy-theme] button[role="switch"][aria-checked="true"] {
+  background-color: var(--primary, var(--ag-accent));
+}
+
+html[data-ag-grad-active="on"]:not([data-ag-grad-theme="dark"]) button[role="switch"][aria-checked="false"] {
+  background-color: #E4E4E7;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] button[role="switch"][aria-checked="false"] {
+  background-color: #27272E;
+}
+
+html[data-ag-grad-active="on"] input[type="range"] {
+  height: 4px;
+  border-radius: var(--ag-radius-pill);
+  accent-color: var(--primary, var(--ag-accent));
+}
+
+html[data-ag-grad-active="on"] .agy-card input[type="range"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--primary, var(--ag-accent));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Native Plugins Page Cards */
+html[data-ag-grad-active="on"] :is([data-testid="plugins-page"], [data-testid="extensions-list"]) :is(.agy-card, [data-testid^="plugin-card"]) {
+  border-radius: var(--ag-radius-xl, 12px);
+  transition: box-shadow var(--ag-motion-base), border-color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="plugins-page"], [data-testid="extensions-list"]) :is(.agy-card, [data-testid^="plugin-card"]):hover {
+  --ag-card-shadow: var(--ag-glass-rim), var(--ag-shadow-md);
+  box-shadow: var(--ag-card-shadow);
+}
+
+/* --- 8. Native Floating Dialogs, Menus, Listboxes & Radix Popovers --- */
+/* Crisp high-opacity surface (~96%) over translucent gradient backdrop */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] :is([role="dialog"]:not([data-testid="overview-panel-host-overlay"]), [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], [data-radix-menu-content], .agy-fastpick, .quick-input-widget) {
+  --background: var(--ag-wp-floating);
+  --color-background: var(--ag-wp-floating);
+  --card: var(--ag-wp-floating);
+  --color-card: var(--ag-wp-floating);
+  --popover: var(--ag-wp-floating);
+  --glass: var(--ag-wp-floating);
+  --onyx-raised: var(--ag-wp-floating);
+}
+
+html[data-ag-grad-active="on"] :is([role="menu"], [role="listbox"]:not([data-mention-menu]), [data-radix-menu-content]) {
+  border-radius: var(--ag-radius-xl, 12px);
+  box-shadow: var(--ag-glass-rim), var(--ag-glass-shadow);
+}
+
+html[data-ag-grad-active="on"] :is([role="menu"], [role="listbox"]:not([data-mention-menu]), [data-radix-menu-content]) :is([role="menuitem"], [role="option"]):is(:hover, [data-highlighted]) {
+  border-radius: var(--ag-radius-md, 8px);
+  background-image: var(--ag-glass-pill-bg);
+}
+
+/* --- 9. Motion Off Safeguard --- */
+html[data-ag-grad-active="on"][data-ag-grad-motion="off"] :is(
+  [data-testid="sidebar-navigation-items"] :is(a, button),
+  [data-testid="settings-button"],
+  [data-main-content-header] [data-testid="breadcrumb-segment"],
+  [data-testid="conversation-row-sidebar"],
+  button[data-testid="project-header"],
+  [data-testid^="overview-panel-row-"],
+  [data-testid="overview-panel-customize-trigger"],
+  [data-testid="side-panel-tab-strip-scroller"] :is(button, a, [role="tab"])
+) {
+  transition: none;
+}

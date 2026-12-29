@@ -1,0 +1,274 @@
+/* ==========================================================================
+ * AGY Gradient — Pure-CSS Gradient Backdrop & Translucent Appearance Engine
+ * - Zero image layers, zero full-viewport Gaussian blur
+ * - Adaptive Light / Dark single-layer translucent tokens + dynamic --ag-grad-* glass harmony
+ * - Dual-OS safe: subtle backdrop-filter on non-Win32 only; explicit zero-blur guard on Win32
+ * ========================================================================== */
+
+/* --- 1. Dedicated Behind-Chrome Pure-CSS Gradient Backdrop --- */
+html[data-ag-grad-active="on"] #agy-gradient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  display: none;
+  background-color: var(--ag-wp-base, #F6F9FF);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] #agy-gradient-bg {
+  display: block;
+}
+
+/* Browser-hole cutouts must leave backdrop fully hidden */
+html[data-ag-grad-active="on"] body[data-has-browser-hole="true"] #agy-gradient-bg,
+html[data-ag-grad-active="on"] body[data-has-drawer-browser-hole="true"] #agy-gradient-bg,
+html[data-ag-grad-active="on"] body[data-has-browser-hole="true"] #agy-gradient-scrim,
+html[data-ag-grad-active="on"] body[data-has-drawer-browser-hole="true"] #agy-gradient-scrim {
+  opacity: 0;
+}
+
+/* Pure-CSS gradient mesh/linear/radial plane (zero blur filter, GPU composited) */
+html[data-ag-grad-active="on"] #agy-gradient-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--ag-wp-opacity, 0.50);
+  transform: translateZ(0);
+  display: none;
+  transition: opacity var(--ag-motion-base, 160ms ease);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]) #agy-gradient-bg::before {
+  display: block;
+  background: var(--ag-grad-bg-light);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"] #agy-gradient-bg::before {
+  background: var(--ag-grad-bg-dark);
+}
+
+/* Contrast readability scrim (works nested inside #agy-gradient-bg or direct child of body) */
+html[data-ag-grad-active="on"] #agy-gradient-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: rgba(
+    var(--ag-wp-scrim-rgb, 248, 251, 255),
+    clamp(0, var(--ag-wp-dim, 0.30), 0.85)
+  );
+  transition: background-color var(--ag-motion-base, 160ms ease);
+}
+
+html[data-ag-grad-active="on"] body > #agy-gradient-scrim {
+  position: fixed;
+  z-index: 0;
+  display: none;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body > #agy-gradient-scrim {
+  display: block;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-motion="off"] #agy-gradient-bg::before,
+html[data-ag-grad-active="on"][data-ag-grad-motion="off"] #agy-gradient-scrim {
+  transition: none;
+}
+
+/* Paint host app root strictly above #agy-gradient-bg (z-index: 0) and below body portals */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body > #root,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body > #app {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- 2. Light / Dark Single-Layer Translucent Surface Tokens --- */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"]:not([data-ag-grad-theme="dark"]),
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"]:not([data-ag-grad-theme="dark"]) body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"]:not([data-ag-grad-theme="dark"]) body[data-agy-theme] {
+  --ag-wp-base: #F6F9FF;
+  --ag-wp-scrim-rgb: 248, 251, 255;
+  --ag-wp-bg: rgba(255, 255, 255, 0.24);
+  --ag-wp-header: rgba(246, 249, 255, 0.22);
+  --ag-wp-sidebar: rgba(246, 249, 255, 0.30);
+  --ag-wp-sidebar-sticky: rgba(246, 249, 255, 0.96);
+  --ag-wp-sidebar-secondary: rgba(229, 236, 246, 0.62);
+  --ag-wp-row-active: rgba(15, 32, 68, 0.065);
+  --ag-wp-panel: rgba(250, 252, 255, 0.38);
+  --ag-wp-ov-card: rgba(255, 255, 255, 0.66);
+  --ag-wp-ov-subtle: rgba(238, 244, 252, 0.58);
+  --ag-wp-card: rgba(255, 255, 255, 0.76);
+  --ag-wp-composer: rgba(255, 255, 255, 0.74);
+  --ag-wp-bubble: rgba(239, 244, 252, 0.74);
+  --ag-wp-code: rgba(245, 248, 253, 0.90);
+  --ag-wp-drawer: rgba(246, 250, 255, 0.94);
+  --ag-wp-floating: rgba(255, 255, 255, 0.96);
+
+  --ag-glass-bg: linear-gradient(135deg, rgba(232, 248, 255, 0.78) 0%, rgba(255, 255, 255, 0.74) 50%, rgba(242, 236, 255, 0.76) 100%);
+  --ag-glass-panel: linear-gradient(135deg, rgba(236, 249, 255, 0.84) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(244, 238, 255, 0.84) 100%);
+  --ag-glass-bubble: linear-gradient(135deg, rgba(232, 248, 255, 0.44) 0%, rgba(255, 255, 255, 0.30) 50%, rgba(242, 236, 255, 0.40) 100%);
+  --ag-glass-dock-bg: linear-gradient(135deg, rgba(230, 247, 255, 0.74) 0%, rgba(255, 255, 255, 0.70) 50%, rgba(240, 234, 255, 0.72) 100%);
+  --ag-glass-pill-bg: linear-gradient(135deg, rgba(232, 248, 255, 0.70) 0%, rgba(255, 255, 255, 0.62) 50%, rgba(242, 236, 255, 0.68) 100%);
+  --ag-glass-pill-hover: linear-gradient(135deg, rgba(226, 246, 255, 0.88) 0%, rgba(255, 255, 255, 0.86) 50%, rgba(236, 229, 255, 0.88) 100%);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-theme="dark"],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-theme="dark"] body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-theme="dark"] body[data-agy-theme],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-theme="dark"] body[data-agy-theme].dark {
+  --ag-wp-base: #0E1018;
+  --ag-wp-scrim-rgb: 14, 17, 26;
+  --ag-wp-bg: rgba(16, 19, 29, 0.26);
+  --ag-wp-header: rgba(14, 17, 26, 0.24);
+  --ag-wp-sidebar: rgba(14, 17, 26, 0.32);
+  --ag-wp-sidebar-sticky: rgba(16, 19, 30, 0.96);
+  --ag-wp-sidebar-secondary: rgba(34, 40, 56, 0.64);
+  --ag-wp-row-active: rgba(255, 255, 255, 0.11);
+  --ag-wp-panel: rgba(16, 19, 30, 0.40);
+  --ag-wp-ov-card: rgba(24, 29, 44, 0.64);
+  --ag-wp-ov-subtle: rgba(32, 38, 54, 0.60);
+  --ag-wp-card: rgba(24, 29, 44, 0.78);
+  --ag-wp-composer: rgba(22, 26, 40, 0.76);
+  --ag-wp-bubble: rgba(30, 36, 52, 0.76);
+  --ag-wp-code: rgba(18, 21, 32, 0.92);
+  --ag-wp-drawer: rgba(18, 21, 32, 0.94);
+  --ag-wp-floating: rgba(20, 24, 36, 0.96);
+
+  --ag-glass-bg: linear-gradient(135deg, rgba(18, 38, 56, 0.78) 0%, rgba(20, 24, 38, 0.72) 50%, rgba(32, 24, 54, 0.78) 100%);
+  --ag-glass-panel: linear-gradient(135deg, rgba(16, 34, 52, 0.84) 0%, rgba(18, 22, 34, 0.80) 50%, rgba(30, 22, 50, 0.84) 100%);
+  --ag-glass-bubble: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(167, 139, 250, 0.14) 100%);
+  --ag-glass-dock-bg: linear-gradient(135deg, rgba(18, 38, 56, 0.74) 0%, rgba(18, 22, 36, 0.68) 50%, rgba(32, 24, 54, 0.74) 100%);
+  --ag-glass-pill-bg: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(167, 139, 250, 0.16) 100%);
+  --ag-glass-pill-hover: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(255, 255, 255, 0.13) 50%, rgba(167, 139, 250, 0.24) 100%);
+}
+
+/* --- 3. Dynamic --ag-grad-* Prism Liquid Glass Tint Harmony (Light / Dark) --- */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]),
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]) body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]) body[data-agy-theme] {
+  --ag-wp-sidebar-sticky: var(--ag-grad-sidebar-sticky-light, rgba(246, 249, 255, 0.96));
+  --ag-glass-bg: var(--ag-grad-glass-bg-light, linear-gradient(135deg, rgba(232, 248, 255, 0.78) 0%, rgba(255, 255, 255, 0.74) 50%, rgba(242, 236, 255, 0.76) 100%));
+  --ag-glass-panel: var(--ag-grad-glass-panel-light, linear-gradient(135deg, rgba(236, 249, 255, 0.84) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(244, 238, 255, 0.84) 100%));
+  --ag-glass-bubble: var(--ag-grad-glass-bubble-light, linear-gradient(135deg, rgba(232, 248, 255, 0.44) 0%, rgba(255, 255, 255, 0.30) 50%, rgba(242, 236, 255, 0.40) 100%));
+  --ag-glass-dock-bg: var(--ag-grad-glass-dock-bg-light, linear-gradient(135deg, rgba(230, 247, 255, 0.74) 0%, rgba(255, 255, 255, 0.70) 50%, rgba(240, 234, 255, 0.72) 100%));
+  --ag-glass-dock-rim: var(--ag-grad-glass-dock-rim-light, inset 0 1.5px 0 rgba(255, 255, 255, 0.99), inset 1.5px 0 0 rgba(56, 189, 248, 0.46), inset -1.5px 0 0 rgba(167, 139, 250, 0.46), 0 0 0 1px rgba(129, 140, 248, 0.16));
+  --ag-glass-dock-shadow: var(--ag-grad-glass-dock-shadow-light, 0 10px 24px -6px rgba(56, 189, 248, 0.18), 0 8px 20px -6px rgba(167, 139, 250, 0.18), 0 2px 8px -2px rgba(15, 32, 68, 0.07));
+  --ag-glass-pill-bg: var(--ag-grad-glass-pill-bg-light, linear-gradient(135deg, rgba(232, 248, 255, 0.70) 0%, rgba(255, 255, 255, 0.62) 50%, rgba(242, 236, 255, 0.68) 100%));
+  --ag-glass-pill-hover: var(--ag-grad-glass-pill-hover-light, linear-gradient(135deg, rgba(226, 246, 255, 0.88) 0%, rgba(255, 255, 255, 0.86) 50%, rgba(236, 229, 255, 0.88) 100%));
+  --ag-glass-pill-shadow: var(--ag-grad-glass-pill-shadow-light, inset 0 1.5px 0 rgba(255, 255, 255, 0.99), inset 1.5px 0 0 rgba(56, 189, 248, 0.42), inset -1.5px 0 0 rgba(167, 139, 250, 0.42), 0 2px 8px -1px rgba(99, 102, 241, 0.14), 0 0 0 1px rgba(99, 102, 241, 0.14));
+  --ag-glass-rim: var(--ag-grad-glass-rim-light, inset 0 1.5px 0 rgba(255, 255, 255, 0.99), inset 1.5px 0 0 rgba(56, 189, 248, 0.44), inset -1.5px 0 0 rgba(167, 139, 250, 0.44), inset 0 -1px 0 rgba(99, 102, 241, 0.16));
+  --ag-glass-shadow: var(--ag-grad-glass-shadow-light, 0 12px 28px -8px rgba(56, 189, 248, 0.16), 0 8px 22px -8px rgba(167, 139, 250, 0.16), 0 2px 8px -2px rgba(15, 32, 68, 0.06));
+  --ag-glass-trough-bg: var(--ag-grad-glass-trough-bg-light, linear-gradient(135deg, rgba(56, 189, 248, 0.11) 0%, rgba(15, 32, 68, 0.045) 50%, rgba(167, 139, 250, 0.11) 100%));
+  --ag-glass-trough-rim: var(--ag-grad-glass-trough-rim-light, inset 0 1.5px 3px rgba(15, 32, 68, 0.09), inset 1px 0 0 rgba(56, 189, 248, 0.24), inset -1px 0 0 rgba(167, 139, 250, 0.24), inset 0 0 0 1px rgba(99, 102, 241, 0.10), 0 1px 0 rgba(255, 255, 255, 0.88));
+  --ag-glass-lens-bg: var(--ag-grad-glass-lens-bg-light, linear-gradient(135deg, rgba(244, 252, 255, 0.98) 0%, rgba(255, 255, 255, 0.99) 50%, rgba(248, 244, 255, 0.98) 100%));
+  --ag-glass-lens-rim: var(--ag-grad-glass-lens-rim-light, inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 1.5px 0 0 rgba(56, 189, 248, 0.50), inset -1.5px 0 0 rgba(167, 139, 250, 0.50), inset 0 -1px 0 rgba(129, 140, 248, 0.20));
+  --ag-glass-lens-shadow: var(--ag-grad-glass-lens-shadow-light, 0 3px 10px -2px rgba(56, 189, 248, 0.22), 0 3px 10px -2px rgba(167, 139, 250, 0.22), 0 1px 2px rgba(15, 32, 68, 0.08));
+  --ag-glass-hairline: var(--ag-grad-glass-hairline-light, rgba(99, 102, 241, 0.14));
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"] body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"] body[data-agy-theme],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"] body[data-agy-theme].dark {
+  --ag-wp-sidebar-sticky: var(--ag-grad-sidebar-sticky-dark, rgba(16, 19, 30, 0.96));
+  --ag-glass-bg: var(--ag-grad-glass-bg-dark, linear-gradient(135deg, rgba(18, 38, 56, 0.78) 0%, rgba(20, 24, 38, 0.72) 50%, rgba(32, 24, 54, 0.78) 100%));
+  --ag-glass-panel: var(--ag-grad-glass-panel-dark, linear-gradient(135deg, rgba(16, 34, 52, 0.84) 0%, rgba(18, 22, 34, 0.80) 50%, rgba(30, 22, 50, 0.84) 100%));
+  --ag-glass-bubble: var(--ag-grad-glass-bubble-dark, linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(167, 139, 250, 0.14) 100%));
+  --ag-glass-dock-bg: var(--ag-grad-glass-dock-bg-dark, linear-gradient(135deg, rgba(18, 38, 56, 0.74) 0%, rgba(18, 22, 36, 0.68) 50%, rgba(32, 24, 54, 0.74) 100%));
+  --ag-glass-dock-rim: var(--ag-grad-glass-dock-rim-dark, inset 0 1.5px 0 rgba(224, 242, 254, 0.30), inset 1.5px 0 0 rgba(56, 189, 248, 0.48), inset -1.5px 0 0 rgba(167, 139, 250, 0.48), 0 0 0 1px rgba(167, 139, 250, 0.20));
+  --ag-glass-dock-shadow: var(--ag-grad-glass-dock-shadow-dark, 0 12px 28px -6px rgba(0, 0, 0, 0.64), -3px 3px 16px -4px rgba(56, 189, 248, 0.20), 3px 3px 16px -4px rgba(167, 139, 250, 0.22));
+  --ag-glass-pill-bg: var(--ag-grad-glass-pill-bg-dark, linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(167, 139, 250, 0.16) 100%));
+  --ag-glass-pill-hover: var(--ag-grad-glass-pill-hover-dark, linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(255, 255, 255, 0.13) 50%, rgba(167, 139, 250, 0.24) 100%));
+  --ag-glass-pill-shadow: var(--ag-grad-glass-pill-shadow-dark, inset 0 1.5px 0 rgba(224, 242, 254, 0.28), inset 1.5px 0 0 rgba(56, 189, 248, 0.44), inset -1.5px 0 0 rgba(167, 139, 250, 0.44), 0 3px 10px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(167, 139, 250, 0.18));
+  --ag-glass-rim: var(--ag-grad-glass-rim-dark, inset 0 1.5px 0 rgba(224, 242, 254, 0.30), inset 1.5px 0 0 rgba(56, 189, 248, 0.46), inset -1.5px 0 0 rgba(167, 139, 250, 0.46), inset 0 -1px 0 rgba(139, 92, 246, 0.24));
+  --ag-glass-shadow: var(--ag-grad-glass-shadow-dark, 0 14px 32px -8px rgba(0, 0, 0, 0.68), -3px 5px 18px -6px rgba(56, 189, 248, 0.20), 3px 5px 18px -6px rgba(167, 139, 250, 0.22));
+  --ag-glass-trough-bg: var(--ag-grad-glass-trough-bg-dark, linear-gradient(135deg, rgba(8, 22, 36, 0.56) 0%, rgba(8, 11, 20, 0.44) 50%, rgba(22, 14, 42, 0.56) 100%));
+  --ag-glass-trough-rim: var(--ag-grad-glass-trough-rim-dark, inset 0 1.5px 3px rgba(0, 0, 0, 0.56), inset 1px 0 0 rgba(56, 189, 248, 0.26), inset -1px 0 0 rgba(167, 139, 250, 0.26), inset 0 0 0 1px rgba(167, 139, 250, 0.14));
+  --ag-glass-lens-bg: var(--ag-grad-glass-lens-bg-dark, linear-gradient(135deg, rgba(44, 78, 108, 0.88) 0%, rgba(46, 54, 78, 0.88) 50%, rgba(68, 50, 104, 0.88) 100%));
+  --ag-glass-lens-rim: var(--ag-grad-glass-lens-rim-dark, inset 0 1.5px 0 rgba(224, 242, 254, 0.36), inset 1.5px 0 0 rgba(56, 189, 248, 0.56), inset -1.5px 0 0 rgba(167, 139, 250, 0.56), inset 0 -1px 0 rgba(0, 0, 0, 0.38));
+  --ag-glass-lens-shadow: var(--ag-grad-glass-lens-shadow-dark, 0 4px 12px -2px rgba(0, 0, 0, 0.48), -2px 2px 10px -2px rgba(56, 189, 248, 0.24), 2px 2px 10px -2px rgba(167, 139, 250, 0.24));
+  --ag-glass-hairline: rgba(255, 255, 255, 0.14);
+}
+
+/* --- 4. Consolidated Host Surface Binding for Active Gradient Backdrop --- */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body[data-agy-theme],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body[data-agy-theme].dark {
+  --background: var(--ag-wp-bg);
+  --content: var(--ag-wp-bg);
+  --sidebar: var(--ag-wp-sidebar);
+  --shell: var(--ag-wp-sidebar);
+  --vscode-sideBar-background: var(--ag-wp-sidebar);
+  --sidebar-secondary: var(--ag-wp-sidebar-secondary);
+  --card: var(--ag-wp-card);
+  --color-card: var(--ag-wp-card);
+  --glass: var(--ag-wp-card);
+  --onyx-frame: var(--ag-wp-sidebar);
+  --onyx-raised: var(--ag-wp-card);
+  --ag-composer-card-bg: var(--ag-wp-composer);
+  --ag-composer-tray-bg: var(--ag-wp-composer);
+  --ag-user-bubble: var(--ag-wp-bubble);
+  --ag-card-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border) {
+  --ag-composer-card-bg: transparent;
+  --ag-composer-tray-bg: transparent;
+}
+
+/* --- 5. Neutral Shell Passthrough & Single-Layer Topbar Tint --- */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) > #root,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) > #app,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .agy-shell,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .agy-inset-shell,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .agy-sheet[data-sheet-inset] {
+  --shell-canvas: transparent;
+  background-color: transparent;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) [data-main-content-header] {
+  background-color: var(--ag-wp-header);
+}
+
+/* --- 6. Corner Radius Propagation Across Native Chrome --- */
+html[data-ag-grad-active="on"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border) {
+  border-radius: var(--ag-radius-composer, 22px);
+  padding: 2px;
+  transition: border-color var(--ag-motion-base, 160ms cubic-bezier(0.22, 1, 0.36, 1)), box-shadow var(--ag-motion-base, 160ms cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+html[data-ag-grad-active="on"]:is([data-ag-grad-radius="compact"], [data-ag-grad-radius="rounded"]) .agy-user-bubble:not(.agy-user-bubble-tinted) {
+  border-radius: var(--ag-radius-bubble);
+}
+
+html[data-ag-grad-active="on"]:is([data-ag-grad-radius="compact"], [data-ag-grad-radius="rounded"]) :is([data-testid="conversation-row-sidebar"], button[data-testid="project-header"], .agy-card) {
+  border-radius: var(--ag-radius-xl);
+}
+
+html[data-ag-grad-active="on"]:is([data-ag-grad-radius="compact"], [data-ag-grad-radius="rounded"]) [data-testid="overview-panel-host-overlay"] {
+  border-radius: var(--ag-radius-2xl);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-motion="off"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border) {
+  transition: none;
+}
+
+/* --- 7. Dual-OS Backdrop Blur Policy (macOS/Linux subtle blur; Win32 zero blur) --- */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"]:not([data-ag-grad-platform="win32"]) body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) :is(.bg-sidebar:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]), [data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-overlay"]) {
+  backdrop-filter: blur(12px) saturate(122%);
+  -webkit-backdrop-filter: blur(12px) saturate(122%);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] .bg-sidebar .bg-sidebar {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Explicit Windows GPU parity guard: zero backdrop-filter under win32 */
+html[data-ag-grad-active="on"][data-ag-grad-platform="win32"] :is(.bg-sidebar, [data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-overlay"], [data-testid="overview-panel"], #antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer.bg-card-border, [data-mention-menu], [role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
