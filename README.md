@@ -22,6 +22,18 @@
 
 ---
 
+## 效果预览
+
+| 浅色欢迎页 · 流金琥珀与单行融合输入栏 | 浅色对话 · 柔霞渐变与排版 |
+| :---: | :---: |
+| ![浅色欢迎页](docs/images/light-welcome.jpg) | ![浅色对话](docs/images/light-chat.jpg) |
+
+| 深色对话 · 自定义黑金渐变与玻璃侧栏 | 原生「设置 → 外观」内嵌背景与液态玻璃卡片 |
+| :---: | :---: |
+| ![深色自定义黑金](docs/images/dark-custom-gold.jpg) | ![原生设置外观卡片](docs/images/settings-appearance.jpg) |
+
+---
+
 ## 核心特性
 
 - **棱镜流光液态玻璃（Prism Liquid Glass）**：四层光学 `inset` 折射高光与冷中性浅/深色表面，自动随 Antigravity 原生浅色 / 深色主题联动，正文与强调色均满足 WCAG 2.1 AA 对比度（`>= 4.5:1`）。
