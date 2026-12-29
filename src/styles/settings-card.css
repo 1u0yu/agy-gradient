@@ -312,6 +312,86 @@ html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-wrap > .ag-grad-set-tile {
+  width: 100%;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-del {
+  appearance: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background-color: var(--ag-wp-floating, var(--card));
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  transition: opacity var(--ag-motion-fast), background-color var(--ag-motion-fast), color var(--ag-motion-fast), transform var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-wrap:is(:hover, :focus-within) .ag-grad-set-tile-del {
+  opacity: 1;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-tile-del:is(:hover, :focus-visible) {
+  background-color: #C8153E;
+  border-color: #C8153E;
+  color: #FFFFFF;
+  transform: scale(1.06);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-save-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-name-input {
+  flex: 1 1 160px;
+  min-width: 120px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-pill-shadow);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  outline: none;
+  transition: border-color var(--ag-motion-fast), box-shadow var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-name-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-name-input:focus {
+  border-color: var(--ag-accent-border);
+  box-shadow: var(--ag-glass-trough-rim), 0 0 0 2px var(--ag-accent-soft);
+}
+
 /* --- 4. Nested Subpanel (Custom Gradient Editor & Custom Wallpaper Uploader) --- */
 html[data-ag-grad-active="on"] #agy-gradient-settings-section .ag-grad-set-subpanel {
   display: flex;

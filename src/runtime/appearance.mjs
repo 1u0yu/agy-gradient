@@ -12,7 +12,10 @@ import {
 import {
   CUSTOM_WALLPAPER_ID,
   GRADIENT_CSS_VAR_KEYS,
+  UNIVERSAL_GLASS_COLORS,
   buildAllGradientCssVars,
+  buildGradientGlassVars,
+  extractDominantColorsFromPixels,
   isActiveGradientId,
   isCustomWallpaperId,
   resolveGradientSpec,
@@ -117,7 +120,105 @@ export function createAppearanceController({ doc, win } = {}) {
   const d = doc || (typeof document !== 'undefined' ? document : null);
   const w = win || (typeof window !== 'undefined' ? window : null);
 
+  let paletteCacheKey = '';
+  let paletteCacheColors = null;
+  let pendingImgEl = null;
+  let pendingImgHandler = null;
+  let activeWallpaperKey = '';
+
+  function detachPendingImgListener() {
+    if (pendingImgEl && pendingImgHandler) {
+      try {
+        pendingImgEl.removeEventListener?.('load', pendingImgHandler);
+      } catch {
+        // Ignore teardown errors on detached/mock nodes.
+      }
+    }
+    pendingImgEl = null;
+    pendingImgHandler = null;
+  }
+
+  function fingerprintDataUrl(dataUrl) {
+    if (typeof dataUrl !== 'string' || !dataUrl) return '';
+    return `${dataUrl.length}:${dataUrl.slice(0, 48)}:${dataUrl.slice(-48)}`;
+  }
+
+  function applyGlassVarsOnly(html, colors) {
+    if (!html?.style || typeof html.style.setProperty !== 'function') return;
+    const spec = { style: 'mesh', angle: 135, colors };
+    const vars = {
+      ...buildGradientGlassVars(spec, { dark: false }),
+      ...buildGradientGlassVars(spec, { dark: true }),
+    };
+    const entries = Object.entries(vars);
+    for (let i = 0; i < entries.length; i += 1) {
+      html.style.setProperty(entries[i][0], entries[i][1]);
+    }
+  }
+
+  function sampleWallpaperPalette(img) {
+    if (!d || typeof d.createElement !== 'function' || !img) return null;
+    const nw = Number(img.naturalWidth || 0);
+    const nh = Number(img.naturalHeight || 0);
+    if (nw <= 0 || nh <= 0) return null;
+    try {
+      const canvas = d.createElement('canvas');
+      if (!canvas || typeof canvas.getContext !== 'function') return null;
+      const sampleSize = 24;
+      canvas.width = sampleSize;
+      canvas.height = sampleSize;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx || typeof ctx.drawImage !== 'function' || typeof ctx.getImageData !== 'function') {
+        return null;
+      }
+      ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
+      const imageData = ctx.getImageData(0, 0, sampleSize, sampleSize);
+      if (!imageData || !imageData.data) return null;
+      const res = extractDominantColorsFromPixels(imageData.data, sampleSize, sampleSize);
+      return Array.isArray(res?.colors) && res.colors.length >= 2 ? res.colors : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function syncCustomWallpaperGlassPalette(html, img, dataUrl) {
+    const key = fingerprintDataUrl(dataUrl);
+    activeWallpaperKey = key;
+    detachPendingImgListener();
+
+    if (key && key === paletteCacheKey && Array.isArray(paletteCacheColors)) {
+      applyGlassVarsOnly(html, paletteCacheColors);
+      return;
+    }
+
+    // Immediate clean universal crystal-silver glass while image decodes (never leaves stale gradient tint)
+    applyGlassVarsOnly(html, UNIVERSAL_GLASS_COLORS);
+
+    const runExtract = () => {
+      if (activeWallpaperKey !== key) return;
+      const extracted = sampleWallpaperPalette(img);
+      const resolved = extracted || [...UNIVERSAL_GLASS_COLORS];
+      paletteCacheKey = key;
+      paletteCacheColors = resolved;
+      applyGlassVarsOnly(html, resolved);
+    };
+
+    if (img && img.complete && Number(img.naturalWidth || 0) > 0) {
+      runExtract();
+      return;
+    }
+    if (img && typeof img.addEventListener === 'function') {
+      pendingImgEl = img;
+      pendingImgHandler = () => {
+        detachPendingImgListener();
+        runExtract();
+      };
+      img.addEventListener('load', pendingImgHandler);
+    }
+  }
+
   function removeBackdrop() {
+    detachPendingImgListener();
     if (!d || typeof d.getElementById !== 'function') return;
     const bg = d.getElementById(DOM_IDS.BG);
     if (bg && typeof bg.remove === 'function') bg.remove();
@@ -136,6 +237,7 @@ export function createAppearanceController({ doc, win } = {}) {
   }
 
   function clearBackdropLayer(html) {
+    activeWallpaperKey = '';
     if (html) {
       clearGradientVars(html);
       html.style?.removeProperty?.(WP_BLUR_VAR);
@@ -147,6 +249,7 @@ export function createAppearanceController({ doc, win } = {}) {
   }
 
   function clear() {
+    activeWallpaperKey = '';
     const html = d?.documentElement || null;
     if (html) {
       for (let i = 0; i < HTML_ATTR_VALUES.length; i += 1) {
@@ -191,15 +294,19 @@ export function createAppearanceController({ doc, win } = {}) {
     }
 
     if (isCustomWallpaperId(prefs.gradient) && isValidWallpaperDataUrl(customWallpaperDataUrl)) {
-      clearGradientVars(html);
+      html.style?.removeProperty?.('--ag-grad-bg-light');
+      html.style?.removeProperty?.('--ag-grad-bg-dark');
       html.style?.setProperty?.(WP_BLUR_VAR, `${prefs.blur}px`);
       html.setAttribute(HTML_ATTRS.WALLPAPER, 'on');
       html.setAttribute(HTML_ATTRS.WALLPAPER_MODE, 'custom');
       html.setAttribute(HTML_ATTRS.GRADIENT_ID, CUSTOM_WALLPAPER_ID);
       const nodes = ensureBg(d);
       setBackdropImageSrc(nodes?.img, customWallpaperDataUrl);
-    } else if (isActiveGradientId(prefs.gradient)) {
-      const spec = resolveGradientSpec(prefs.gradient, prefs.customGradient);
+      syncCustomWallpaperGlassPalette(html, nodes?.img, customWallpaperDataUrl);
+    } else if (isActiveGradientId(prefs.gradient, prefs.savedGradients)) {
+      activeWallpaperKey = '';
+      detachPendingImgListener();
+      const spec = resolveGradientSpec(prefs.gradient, prefs.customGradient, prefs.savedGradients);
       if (spec) {
         html.style?.removeProperty?.(WP_BLUR_VAR);
         const cssVars = buildAllGradientCssVars(spec);

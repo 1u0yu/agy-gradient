@@ -13,12 +13,15 @@ import {
   DEFAULT_CUSTOM_GRADIENT,
   GRADIENT_CATALOG,
   GRADIENT_CSS_VAR_KEYS,
+  MAX_SAVED_GRADIENTS,
+  SAVED_GRADIENT_PREFIX,
   SOLID_GRADIENT_ID,
   buildAllGradientCssVars,
   buildGradientLayersCss,
   normalizeHexColor,
   resolveGradientSpec,
   sanitizeCustomGradient,
+  sanitizeSavedGradients,
 } from '/shared/gradients.mjs';
 import {
   ACCENT_CATALOG,
@@ -87,6 +90,12 @@ const I18N = {
     randomGrad: '随机',
     copyCss: '复制 CSS',
     copiedCss: '已复制 CSS',
+    savePresetPlaceholder: '搭配名称（可选）',
+    savePresetBtn: '保存搭配',
+    savePresetDone: '已保存自定义搭配',
+    savePresetLimit: '最多保存 12 组',
+    deletePresetAria: '删除已保存渐变',
+    defaultSavedPrefix: '自定义',
     sectionAtmosphere: '通透度与遮罩',
     opacityLabel: '渐变透明度',
     wallpaperOpacityLabel: '壁纸透明度',
@@ -157,6 +166,12 @@ const I18N = {
     randomGrad: 'Random',
     copyCss: 'Copy CSS',
     copiedCss: 'CSS Copied',
+    savePresetPlaceholder: 'Preset name (optional)',
+    savePresetBtn: 'Save Preset',
+    savePresetDone: 'Custom preset saved',
+    savePresetLimit: 'Max 12 presets',
+    deletePresetAria: 'Delete saved gradient',
+    defaultSavedPrefix: 'Custom',
     sectionAtmosphere: 'Atmosphere',
     opacityLabel: 'Gradient Opacity',
     wallpaperOpacityLabel: 'Wallpaper Opacity',
@@ -752,7 +767,14 @@ function getActiveGradientSpec() {
     return { id: CUSTOM_GRADIENT_ID, ...sanitizeCustomGradient(state.prefs.customGradient) };
   }
   const fromCatalog = state.catalogs.gradients.find((g) => g.id === state.prefs.gradient);
-  return fromCatalog || resolveGradientSpec(state.prefs.gradient, state.prefs.customGradient);
+  return (
+    fromCatalog ||
+    resolveGradientSpec(
+      state.prefs.gradient,
+      state.prefs.customGradient,
+      state.prefs.savedGradients
+    )
+  );
 }
 
 function hexToRgba(hex, alpha) {
@@ -1118,7 +1140,43 @@ function buildGradientSection() {
   });
 
   actions.append(addColorBtn, removeColorBtn, randomBtn, copyCssBtn);
-  editor.append(styleTrough, angleRow, colorChips, actions);
+
+  const saveRow = el('div', 'save-preset-row');
+  const saveNameInput = el('input', 'preset-name-input');
+  saveNameInput.type = 'text';
+  saveNameInput.maxLength = 24;
+  saveNameInput.autocomplete = 'off';
+  saveNameInput.spellcheck = false;
+
+  const savePresetBtn = el('button', 'prism-btn is-primary is-compact');
+  savePresetBtn.type = 'button';
+
+  const handleSavePreset = () => {
+    const existing = sanitizeSavedGradients(state.prefs.savedGradients);
+    if (existing.length >= MAX_SAVED_GRADIENTS) return;
+    const cg = sanitizeCustomGradient(state.prefs.customGradient);
+    const rawName = saveNameInput.value.replace(/[\r\n\t]+/g, ' ').trim();
+    const name = rawName ? rawName.slice(0, 24) : `${t('defaultSavedPrefix')} ${existing.length + 1}`;
+    const id = `${SAVED_GRADIENT_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+    const nextSaved = [
+      ...existing,
+      { id, name, style: cg.style, angle: cg.angle, colors: [...cg.colors] },
+    ];
+    saveNameInput.value = '';
+    commitPrefs({ savedGradients: nextSaved, gradient: id });
+    showToast(t('savePresetDone'));
+  };
+
+  savePresetBtn.addEventListener('click', handleSavePreset);
+  saveNameInput.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      handleSavePreset();
+    }
+  });
+
+  saveRow.append(saveNameInput, savePresetBtn);
+  editor.append(styleTrough, angleRow, colorChips, actions, saveRow);
 
   // Custom Wallpaper Uploader
   const wallpaperEditor = el('div', 'wallpaper-editor is-hidden');
@@ -1192,7 +1250,10 @@ function buildGradientSection() {
   refs.gradCard = card;
   refs.gradTitle = title;
   refs.gradMeta = meta;
+  refs.gradGrid = grid;
   refs.gradTiles = tileMap;
+  refs.savedTileNodes = new Map();
+  refs.savedSig = '';
   refs.customEditor = editor;
   refs.customStyleBtns = styleBtns;
   refs.customAngleLabel = angleLabel;
@@ -1203,6 +1264,8 @@ function buildGradientSection() {
   refs.removeColorBtn = removeColorBtn;
   refs.randomBtn = randomBtn;
   refs.copyCssBtn = copyCssBtn;
+  refs.saveNameInput = saveNameInput;
+  refs.savePresetBtn = savePresetBtn;
   refs.wallpaperEditor = wallpaperEditor;
   refs.wallpaperFileInput = fileInput;
   refs.wallpaperDropzone = dropzone;
@@ -1711,7 +1774,14 @@ function renderDynamicState() {
     activeGradName = t('previewCustom');
   } else if (prefs.gradient !== SOLID_GRADIENT_ID) {
     const p = state.catalogs.gradients.find((g) => g.id === prefs.gradient);
-    if (p) activeGradName = getPresetLabel(p);
+    if (p) {
+      activeGradName = getPresetLabel(p);
+    } else {
+      const savedHit = sanitizeSavedGradients(prefs.savedGradients).find(
+        (g) => g.id === prefs.gradient
+      );
+      if (savedHit) activeGradName = savedHit.name;
+    }
   }
   refs.previewBadge.textContent = activeGradName;
   refs.previewMetrics.textContent = isCustomWallpaper
@@ -1742,6 +1812,73 @@ function renderDynamicState() {
     }
   }
 
+  // Dynamic Saved Custom Gradient Tiles
+  const savedList = sanitizeSavedGradients(prefs.savedGradients);
+  const savedSig = savedList.map((g) => `${g.id}:${g.name}`).join('|');
+  if (refs.savedSig !== savedSig) {
+    refs.savedSig = savedSig;
+    for (const entry of refs.savedTileNodes.values()) {
+      entry.wrap.remove();
+    }
+    refs.savedTileNodes.clear();
+
+    for (const item of savedList) {
+      const wrap = el('div', 'grad-tile-wrap');
+      const btn = el('button', 'grad-tile');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', 'false');
+      const swatch = el('span', 'grad-swatch');
+      const label = el('span', 'grad-label', item.name);
+      btn.append(swatch, label);
+      btn.addEventListener('click', () => {
+        commitPrefs({
+          gradient: item.id,
+          customGradient: {
+            style: item.style,
+            angle: item.angle,
+            colors: [...item.colors],
+          },
+        });
+      });
+
+      const delBtn = el('button', 'grad-tile-del', '×');
+      delBtn.type = 'button';
+      delBtn.setAttribute('aria-label', t('deletePresetAria'));
+      delBtn.title = t('deletePresetAria');
+      delBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const curSaved = sanitizeSavedGradients(state.prefs.savedGradients);
+        const nextSaved = curSaved.filter((g) => g.id !== item.id);
+        const patch = { savedGradients: nextSaved };
+        if (state.prefs.gradient === item.id) {
+          patch.gradient = CUSTOM_GRADIENT_ID;
+          patch.customGradient = {
+            style: item.style,
+            angle: item.angle,
+            colors: [...item.colors],
+          };
+        }
+        commitPrefs(patch);
+      });
+
+      wrap.append(btn, delBtn);
+      refs.gradGrid.appendChild(wrap);
+      refs.savedTileNodes.set(item.id, { wrap, btn, swatch, label, delBtn });
+    }
+  }
+
+  for (const item of savedList) {
+    const entry = refs.savedTileNodes.get(item.id);
+    if (!entry) continue;
+    const active = prefs.gradient === item.id;
+    entry.btn.classList.toggle('is-active', active);
+    entry.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    entry.label.textContent = item.name;
+    entry.delBtn.setAttribute('aria-label', t('deletePresetAria'));
+    entry.delBtn.title = t('deletePresetAria');
+    entry.swatch.style.backgroundImage = buildGradientLayersCss(item, { dark });
+  }
+
   // Custom Gradient Editor
   const showCustom = prefs.gradient === CUSTOM_GRADIENT_ID;
   refs.customEditor.classList.toggle('is-hidden', !showCustom);
@@ -1754,6 +1891,11 @@ function renderDynamicState() {
     refs.customAngleInput.value = String(prefs.customGradient.angle);
     refs.customAngleVal.textContent = `${prefs.customGradient.angle}°`;
     renderCustomColorChips();
+    const atLimit = savedList.length >= MAX_SAVED_GRADIENTS;
+    refs.saveNameInput.placeholder = t('savePresetPlaceholder');
+    refs.saveNameInput.disabled = atLimit;
+    refs.savePresetBtn.disabled = atLimit;
+    refs.savePresetBtn.textContent = atLimit ? t('savePresetLimit') : t('savePresetBtn');
   }
 
   // Custom Wallpaper Uploader

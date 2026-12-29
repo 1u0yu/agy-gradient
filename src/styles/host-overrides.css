@@ -30,10 +30,24 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-b
   -webkit-backdrop-filter: none !important;
 }
 
-/* Sticky sidebar section headers stay legible over scrolling conversation rows */
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-sidebar-section-drop-id="main-section-header"], [data-sidebar-section-drop-id="standalone"], [style*="sticky"]).bg-sidebar,
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar [data-testid="conversation-list-sidebar"] [data-testid="section-header"] .bg-sidebar {
+/* Standalone ('Conversations') section header is non-sticky (position: absolute) — keep seamless & transparent;
+   only true position: sticky headers ('Projects') get a luminous airy Prism Glass backing so they never turn into
+   an abrupt concrete-gray bar over custom gradients or custom wallpapers. */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-sidebar-section-drop-id="standalone"].bg-sidebar, [data-testid="section-header"] .bg-sidebar) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-sidebar-section-drop-id="main-section-header"], [style*="sticky"]).bg-sidebar {
   background-color: var(--ag-wp-sidebar-sticky) !important;
+  background-image: var(--ag-glass-pill-bg) !important;
+  border-radius: var(--ag-radius-lg, 10px) !important;
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.12)) !important;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-theme="dark"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) .bg-sidebar [data-testid="conversation-list-sidebar"] :is([data-sidebar-section-drop-id="main-section-header"], [style*="sticky"]).bg-sidebar {
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
 }
 
 /* --- 1b. Split Pane Overlay, Maximized Aux Pane & Slide Transition Isolation --- */

@@ -9,10 +9,13 @@ import {
   CUSTOM_GRADIENT_ID,
   CUSTOM_WALLPAPER_ID,
   GRADIENT_CATALOG,
+  MAX_SAVED_GRADIENTS,
+  SAVED_GRADIENT_PREFIX,
   SOLID_GRADIENT_ID,
   buildGradientLayersCss,
   normalizeHexColor,
   sanitizeCustomGradient,
+  sanitizeSavedGradients,
 } from '../shared/gradients.mjs';
 import {
   ACCENT_CATALOG,
@@ -85,6 +88,12 @@ const SETTINGS_CARD_I18N = Object.freeze({
     random: '随机',
     copyCss: '复制 CSS',
     copiedCss: '已复制',
+    savePresetPlaceholder: '搭配名称（可选）',
+    savePresetBtn: '保存搭配',
+    savedPresetDone: '已保存 ✓',
+    savePresetLimit: '最多保存 12 组',
+    deletePresetAria: '删除已保存渐变',
+    defaultSavedPrefix: '自定义',
     dropTitle: '选择或拖放本地图片',
     dropTitleHasImg: '已加载自定义壁纸',
     dropHint: '支持 PNG / JPG / WebP，最大 8 MB',
@@ -125,6 +134,12 @@ const SETTINGS_CARD_I18N = Object.freeze({
     random: 'Random',
     copyCss: 'Copy CSS',
     copiedCss: 'Copied',
+    savePresetPlaceholder: 'Preset name (optional)',
+    savePresetBtn: 'Save Preset',
+    savedPresetDone: 'Saved ✓',
+    savePresetLimit: 'Max 12 presets',
+    deletePresetAria: 'Delete saved gradient',
+    defaultSavedPrefix: 'Custom',
     dropTitle: 'Choose or drop a local image',
     dropTitleHasImg: 'Custom wallpaper loaded',
     dropHint: 'PNG, JPG, or WebP up to 8 MB',
@@ -248,6 +263,8 @@ export function createSettingsCardController({
   let currentLang = scDetectLang(d);
   let copyFeedbackActive = false;
   let copyTimer = null;
+  let saveFeedbackActive = false;
+  let saveFeedbackTimer = null;
   let errorKey = '';
 
   let sectionEl = null;
@@ -682,6 +699,54 @@ export function createSettingsCardController({
     gradActions.appendChild(randomGradBtn);
     gradActions.appendChild(copyCssBtn);
     customGradPanel.appendChild(gradActions);
+
+    const saveRow = scCreateEl(d, 'div', 'ag-grad-set-save-row');
+    const saveNameInput = scCreateEl(d, 'input', 'ag-grad-set-name-input');
+    saveNameInput.setAttribute('type', 'text');
+    saveNameInput.setAttribute('maxlength', '24');
+    saveNameInput.setAttribute('autocomplete', 'off');
+    saveNameInput.setAttribute('spellcheck', 'false');
+
+    const savePresetBtn = scCreateEl(d, 'button', 'ag-grad-set-btn is-primary');
+    savePresetBtn.setAttribute('type', 'button');
+
+    const handleSavePreset = () => {
+      const existing = sanitizeSavedGradients(currentPrefs.savedGradients);
+      if (existing.length >= MAX_SAVED_GRADIENTS) return;
+      const cgNow = sanitizeCustomGradient(currentPrefs.customGradient);
+      const rawName = String(saveNameInput.value || '').replace(/[\r\n\t]+/g, ' ').trim();
+      const name = rawName
+        ? rawName.slice(0, 24)
+        : `${t('defaultSavedPrefix')} ${existing.length + 1}`;
+      const id = `${SAVED_GRADIENT_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+      const nextSaved = [
+        ...existing,
+        { id, name, style: cgNow.style, angle: cgNow.angle, colors: [...cgNow.colors] },
+      ];
+      saveNameInput.value = '';
+      saveFeedbackActive = true;
+      if (saveFeedbackTimer !== null) {
+        (w?.clearTimeout || clearTimeout)(saveFeedbackTimer);
+      }
+      saveFeedbackTimer = (w?.setTimeout || setTimeout)(() => {
+        saveFeedbackTimer = null;
+        saveFeedbackActive = false;
+        syncValues();
+      }, 1500);
+      emitPatch({ savedGradients: nextSaved, gradient: id });
+    };
+
+    savePresetBtn.addEventListener?.('click', handleSavePreset);
+    saveNameInput.addEventListener?.('keydown', (ev) => {
+      if (ev && ev.key === 'Enter') {
+        ev.preventDefault?.();
+        handleSavePreset();
+      }
+    });
+
+    saveRow.appendChild(saveNameInput);
+    saveRow.appendChild(savePresetBtn);
+    customGradPanel.appendChild(saveRow);
     bgRow.appendChild(customGradPanel);
 
     // Subpanel B: Custom Wallpaper Uploader + Blur
@@ -923,7 +988,10 @@ export function createSettingsCardController({
       enableBtn,
       bgRow,
       backdropLabel,
+      grid,
       tiles,
+      savedTileNodes: new Map(),
+      savedSig: '',
       customGradBadge,
       wpTileImg,
       wpTilePlus,
@@ -938,6 +1006,8 @@ export function createSettingsCardController({
       removeColorBtn,
       randomGradBtn,
       copyCssBtn,
+      saveNameInput,
+      savePresetBtn,
       customWpPanel,
       fileInput,
       dropzone,
@@ -1136,6 +1206,80 @@ export function createSettingsCardController({
       }
     }
 
+    // Dynamic saved custom gradient tiles inside the background grid
+    const savedList = sanitizeSavedGradients(prefs.savedGradients);
+    const savedSig = savedList.map((g) => `${g.id}:${g.name}`).join('|');
+    if (ui.savedSig !== savedSig) {
+      ui.savedSig = savedSig;
+      for (const entry of ui.savedTileNodes.values()) {
+        if (entry.wrap && typeof entry.wrap.remove === 'function') entry.wrap.remove();
+      }
+      ui.savedTileNodes.clear();
+
+      for (let i = 0; i < savedList.length; i += 1) {
+        const item = savedList[i];
+        const wrap = scCreateEl(d, 'div', 'ag-grad-set-tile-wrap');
+        const btn = scCreateEl(d, 'button', 'ag-grad-set-tile');
+        btn.setAttribute('type', 'button');
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', 'false');
+        btn.setAttribute('data-ag-gradient', item.id);
+
+        const preview = scCreateEl(d, 'span', 'ag-grad-set-tile-preview');
+        const label = scCreateEl(d, 'span', 'ag-grad-set-tile-label', item.name);
+        btn.appendChild(preview);
+        btn.appendChild(label);
+        btn.addEventListener?.('click', () => {
+          emitPatch({
+            gradient: item.id,
+            customGradient: {
+              style: item.style,
+              angle: item.angle,
+              colors: [...item.colors],
+            },
+          });
+        });
+
+        const delBtn = scCreateEl(d, 'button', 'ag-grad-set-tile-del', '×');
+        delBtn.setAttribute('type', 'button');
+        delBtn.setAttribute('aria-label', t('deletePresetAria'));
+        delBtn.setAttribute('title', t('deletePresetAria'));
+        delBtn.addEventListener?.('click', (ev) => {
+          ev?.stopPropagation?.();
+          const currentSaved = sanitizeSavedGradients(currentPrefs.savedGradients);
+          const nextSaved = currentSaved.filter((g) => g.id !== item.id);
+          const patch = { savedGradients: nextSaved };
+          if (currentPrefs.gradient === item.id) {
+            patch.gradient = CUSTOM_GRADIENT_ID;
+            patch.customGradient = {
+              style: item.style,
+              angle: item.angle,
+              colors: [...item.colors],
+            };
+          }
+          emitPatch(patch);
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(delBtn);
+        ui.grid.appendChild(wrap);
+        ui.savedTileNodes.set(item.id, { wrap, btn, preview, label, delBtn });
+      }
+    }
+
+    for (let i = 0; i < savedList.length; i += 1) {
+      const item = savedList[i];
+      const entry = ui.savedTileNodes.get(item.id);
+      if (!entry) continue;
+      entry.label.textContent = item.name;
+      entry.delBtn.setAttribute('aria-label', t('deletePresetAria'));
+      entry.delBtn.setAttribute('title', t('deletePresetAria'));
+      entry.preview.style?.setProperty?.('background', buildGradientLayersCss(item, { dark }));
+      const isSel = prefs.gradient === item.id;
+      scSetClass(entry.btn, 'is-active', isSel);
+      entry.btn.setAttribute('aria-checked', isSel ? 'true' : 'false');
+    }
+
     // Custom Gradient Subpanel
     const showCustomGrad = isEnabled && prefs.gradient === CUSTOM_GRADIENT_ID;
     scSetHidden(ui.customGradPanel, !showCustomGrad);
@@ -1176,6 +1320,13 @@ export function createSettingsCardController({
     ui.removeColorBtn.disabled = cg.colors.length <= 2;
     ui.randomGradBtn.textContent = t('random');
     ui.copyCssBtn.textContent = copyFeedbackActive ? t('copiedCss') : t('copyCss');
+    const atSavedLimit = savedList.length >= MAX_SAVED_GRADIENTS;
+    ui.saveNameInput.setAttribute('placeholder', t('savePresetPlaceholder'));
+    ui.saveNameInput.disabled = atSavedLimit;
+    ui.savePresetBtn.disabled = atSavedLimit;
+    ui.savePresetBtn.textContent = saveFeedbackActive
+      ? t('savedPresetDone')
+      : (atSavedLimit ? t('savePresetLimit') : t('savePresetBtn'));
 
     // Custom Wallpaper Subpanel
     const showCustomWp = isEnabled && prefs.gradient === CUSTOM_WALLPAPER_ID;
@@ -1429,6 +1580,10 @@ export function createSettingsCardController({
     if (copyTimer !== null) {
       (w?.clearTimeout || clearTimeout)(copyTimer);
       copyTimer = null;
+    }
+    if (saveFeedbackTimer !== null) {
+      (w?.clearTimeout || clearTimeout)(saveFeedbackTimer);
+      saveFeedbackTimer = null;
     }
     removeMountedSection();
     sectionEl = null;

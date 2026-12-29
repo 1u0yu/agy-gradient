@@ -29,6 +29,9 @@ function clonePrefsSnapshot(prefs) {
       ...prefs.customGradient,
       colors: [...prefs.customGradient.colors],
     },
+    savedGradients: Array.isArray(prefs.savedGradients)
+      ? prefs.savedGradients.map((g) => ({ ...g, colors: [...g.colors] }))
+      : [],
   };
 }
 

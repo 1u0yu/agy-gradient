@@ -6,6 +6,10 @@
 export const CUSTOM_GRADIENT_ID = 'grad-custom';
 export const CUSTOM_WALLPAPER_ID = 'custom-image';
 export const SOLID_GRADIENT_ID = 'none';
+export const SAVED_GRADIENT_PREFIX = 'saved-';
+export const MAX_SAVED_GRADIENTS = 12;
+
+export const UNIVERSAL_GLASS_COLORS = Object.freeze(['#94A3B8', '#CBD5E1', '#64748B']);
 
 export const GRADIENT_STYLES = Object.freeze(['mesh', 'linear', 'radial']);
 const GRADIENT_STYLE_SET = new Set(GRADIENT_STYLES);
@@ -90,12 +94,50 @@ export const GRADIENT_CSS_VAR_KEYS = Object.freeze([
   '--ag-grad-glass-lens-shadow-dark',
 ]);
 
-export function isActiveGradientId(id) {
-  return typeof id === 'string' && (id === CUSTOM_GRADIENT_ID || CATALOG_BY_ID.has(id));
+const SAVED_GRADIENT_ID_RE = /^saved-[a-z0-9_-]{1,32}$/i;
+
+export function isSavedGradientId(id) {
+  return typeof id === 'string' && SAVED_GRADIENT_ID_RE.test(id);
+}
+
+export function isActiveGradientId(id, savedGradients = []) {
+  if (typeof id !== 'string') return false;
+  if (id === CUSTOM_GRADIENT_ID || CATALOG_BY_ID.has(id)) return true;
+  if (Array.isArray(savedGradients)) {
+    for (let i = 0; i < savedGradients.length; i += 1) {
+      if (savedGradients[i] && savedGradients[i].id === id) return true;
+    }
+  }
+  return false;
 }
 
 export function isCustomWallpaperId(id) {
   return id === CUSTOM_WALLPAPER_ID;
+}
+
+export function sanitizeSavedGradients(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < raw.length && out.length < MAX_SAVED_GRADIENTS; i += 1) {
+    const item = raw[i];
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const rawId = typeof item.id === 'string' ? item.id.trim() : '';
+    const id = isSavedGradientId(rawId) ? rawId : '';
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const rawName = typeof item.name === 'string' ? item.name.replace(/[\r\n\t]+/g, ' ').trim() : '';
+    const name = rawName ? rawName.slice(0, 24) : `Custom ${out.length + 1}`;
+    const spec = sanitizeCustomGradient(item);
+    out.push({
+      id,
+      name,
+      style: spec.style,
+      angle: spec.angle,
+      colors: spec.colors,
+    });
+  }
+  return out;
 }
 
 export function normalizeHexColor(raw, fallback = '') {
@@ -161,11 +203,183 @@ export function sanitizeCustomGradient(raw, fallback = DEFAULT_CUSTOM_GRADIENT) 
   };
 }
 
-export function resolveGradientSpec(gradientId, customGrad = DEFAULT_CUSTOM_GRADIENT) {
+export function resolveGradientSpec(
+  gradientId,
+  customGrad = DEFAULT_CUSTOM_GRADIENT,
+  savedGradients = []
+) {
   if (gradientId === CUSTOM_GRADIENT_ID) {
     return { id: CUSTOM_GRADIENT_ID, ...sanitizeCustomGradient(customGrad) };
   }
-  return CATALOG_BY_ID.get(gradientId) || null;
+  const catalog = CATALOG_BY_ID.get(gradientId);
+  if (catalog) return catalog;
+  if (Array.isArray(savedGradients)) {
+    for (let i = 0; i < savedGradients.length; i += 1) {
+      const item = savedGradients[i];
+      if (item && item.id === gradientId) {
+        return {
+          id: item.id,
+          name: item.name,
+          ...sanitizeCustomGradient(item),
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function rgbToHex(r, g, b) {
+  const toHex = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+}
+
+function rgbToHsl(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return [h * 60, s, l];
+}
+
+function hslToRgb(h, s, l) {
+  const hn = ((h % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r1 = 0;
+  let g1 = 0;
+  let b1 = 0;
+  if (hn < 60) [r1, g1, b1] = [c, x, 0];
+  else if (hn < 120) [r1, g1, b1] = [x, c, 0];
+  else if (hn < 180) [r1, g1, b1] = [0, c, x];
+  else if (hn < 240) [r1, g1, b1] = [0, x, c];
+  else if (hn < 300) [r1, g1, b1] = [x, 0, c];
+  else [r1, g1, b1] = [c, 0, x];
+  return [
+    Math.round((r1 + m) * 255),
+    Math.round((g1 + m) * 255),
+    Math.round((b1 + m) * 255),
+  ];
+}
+
+function normalizePrismHex(r, g, b) {
+  const [h, s, l] = rgbToHsl(r, g, b);
+  const tunedS = Math.max(0.46, Math.min(0.78, s));
+  const tunedL = Math.max(0.46, Math.min(0.64, l));
+  const [nr, ng, nb] = hslToRgb(h, tunedS, tunedL);
+  return rgbToHex(nr, ng, nb);
+}
+
+/**
+ * Pure L0 dominant palette extractor for custom wallpaper images.
+ * Samples left & right halves into 12 hue buckets so Prism Liquid Glass edges harmonize
+ * with the wallpaper's actual color composition, falling back to universal silver crystal glass
+ * for monochrome or unreadable images.
+ */
+export function extractDominantColorsFromPixels(rgba, width, height) {
+  const fallback = { colors: [...UNIVERSAL_GLASS_COLORS], matched: false };
+  if (!rgba || typeof rgba.length !== 'number') return fallback;
+  const w = Math.floor(Number(width) || 0);
+  const h = Math.floor(Number(height) || 0);
+  if (w <= 0 || h <= 0 || rgba.length < w * h * 4) return fallback;
+
+  const makeBuckets = () =>
+    Array.from({ length: 12 }, () => ({ wSum: 0, rSum: 0, gSum: 0, bSum: 0 }));
+
+  const leftBuckets = makeBuckets();
+  const rightBuckets = makeBuckets();
+  const allBuckets = makeBuckets();
+
+  let opaqueCount = 0;
+  let chromaticCount = 0;
+  const midX = w / 2;
+
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const idx = (y * w + x) * 4;
+      const a = rgba[idx + 3];
+      if (a < 128) continue;
+      opaqueCount += 1;
+      const r = rgba[idx];
+      const g = rgba[idx + 1];
+      const b = rgba[idx + 2];
+      const [hue, sat, lig] = rgbToHsl(r, g, b);
+      if (sat < 0.14 || lig < 0.08 || lig > 0.94) continue;
+      chromaticCount += 1;
+      const weight = sat * (1 - Math.abs(2 * lig - 1) * 0.45);
+      const bi = Math.min(11, Math.floor((((hue % 360) + 360) % 360) / 30));
+      const side = x < midX ? leftBuckets[bi] : rightBuckets[bi];
+      side.wSum += weight;
+      side.rSum += r * weight;
+      side.gSum += g * weight;
+      side.bSum += b * weight;
+
+      const all = allBuckets[bi];
+      all.wSum += weight;
+      all.rSum += r * weight;
+      all.gSum += g * weight;
+      all.bSum += b * weight;
+    }
+  }
+
+  if (opaqueCount === 0 || chromaticCount / opaqueCount < 0.06) {
+    return fallback;
+  }
+
+  const pickBest = (buckets, excludeIndex = -1) => {
+    let bestIdx = -1;
+    let bestW = 0;
+    for (let i = 0; i < buckets.length; i += 1) {
+      if (i === excludeIndex) continue;
+      if (buckets[i].wSum > bestW) {
+        bestW = buckets[i].wSum;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx === -1 || bestW <= 0) return null;
+    const b = buckets[bestIdx];
+    return {
+      idx: bestIdx,
+      hex: normalizePrismHex(b.rSum / b.wSum, b.gSum / b.wSum, b.bSum / b.wSum),
+    };
+  };
+
+  const overall1 = pickBest(allBuckets);
+  if (!overall1) return fallback;
+  const overall2 = pickBest(allBuckets, overall1.idx);
+
+  const leftPick = pickBest(leftBuckets) || overall1;
+  let rightPick = pickBest(rightBuckets) || overall2 || overall1;
+  if (rightPick.idx === leftPick.idx && overall2) {
+    rightPick = overall2;
+  }
+
+  // If the entire image is one single hue, gently shift the trailing prism stop +28deg for luminous depth
+  let endHex = rightPick.hex;
+  if (endHex === leftPick.hex) {
+    const [r, g, b] = hexToRgb(leftPick.hex);
+    const [hue, sat, lig] = rgbToHsl(r, g, b);
+    const [nr, ng, nb] = hslToRgb(hue + 28, Math.max(0.46, sat), Math.min(0.66, lig + 0.04));
+    endHex = rgbToHex(nr, ng, nb);
+  }
+
+  const midHex = overall2 && overall2.hex !== leftPick.hex && overall2.hex !== endHex
+    ? overall2.hex
+    : rgbToHex(...mixRgb(hexToRgb(leftPick.hex), hexToRgb(endHex), 0.5));
+
+  return {
+    colors: [leftPick.hex, midHex, endHex],
+    matched: true,
+  };
 }
 
 function mixRgb(a, b, t) {
@@ -289,18 +503,24 @@ export function buildGradientGlassVars(spec, { dark = false } = {}) {
     };
   }
 
-  const softA = mixRgb(cStart, WHITE_RGB, 0.87);
-  const softB = mixRgb(cEnd, WHITE_RGB, 0.87);
-  const stickyLight = mixRgb(cStart, WHITE_RGB, 0.84);
-  const panelA = mixRgb(cStart, WHITE_RGB, 0.89);
-  const panelB = mixRgb(cEnd, WHITE_RGB, 0.89);
-  const hoverA = mixRgb(cStart, WHITE_RGB, 0.84);
-  const hoverB = mixRgb(cEnd, WHITE_RGB, 0.84);
-  const lensA = mixRgb(cStart, WHITE_RGB, 0.92);
-  const lensB = mixRgb(cEnd, WHITE_RGB, 0.92);
+  const liftLight = (rgb, floor) => [
+    Math.max(floor, rgb[0]),
+    Math.max(floor, rgb[1]),
+    Math.max(floor, rgb[2]),
+  ];
+
+  const softA = liftLight(mixRgb(cStart, WHITE_RGB, 0.89), 232);
+  const softB = liftLight(mixRgb(cEnd, WHITE_RGB, 0.89), 232);
+  const stickyLight = liftLight(mixRgb(cMid, WHITE_RGB, 0.93), 240);
+  const panelA = liftLight(mixRgb(cStart, WHITE_RGB, 0.90), 236);
+  const panelB = liftLight(mixRgb(cEnd, WHITE_RGB, 0.90), 236);
+  const hoverA = liftLight(mixRgb(cStart, WHITE_RGB, 0.86), 230);
+  const hoverB = liftLight(mixRgb(cEnd, WHITE_RGB, 0.86), 230);
+  const lensA = liftLight(mixRgb(cStart, WHITE_RGB, 0.93), 242);
+  const lensB = liftLight(mixRgb(cEnd, WHITE_RGB, 0.93), 242);
 
   return {
-    '--ag-grad-sidebar-sticky-light': rgbaCss(stickyLight, 0.93),
+    '--ag-grad-sidebar-sticky-light': rgbaCss(stickyLight, 0.80),
     '--ag-grad-glass-bg-light': `linear-gradient(135deg, ${rgbaCss(softA, 0.78)} 0%, rgba(255, 255, 255, 0.74) 50%, ${rgbaCss(softB, 0.76)} 100%)`,
     '--ag-grad-glass-panel-light': `linear-gradient(135deg, ${rgbaCss(panelA, 0.84)} 0%, rgba(255, 255, 255, 0.82) 50%, ${rgbaCss(panelB, 0.84)} 100%)`,
     '--ag-grad-glass-bubble-light': `linear-gradient(135deg, ${rgbaCss(softA, 0.44)} 0%, rgba(255, 255, 255, 0.30) 50%, ${rgbaCss(softB, 0.40)} 100%)`,

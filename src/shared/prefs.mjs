@@ -3,9 +3,11 @@
  * Pure L0 module: zero Node builtins, zero DOM side effects.
  */
 import {
+  CUSTOM_GRADIENT_ID,
   DEFAULT_CUSTOM_GRADIENT,
   GRADIENT_IDS,
   sanitizeCustomGradient,
+  sanitizeSavedGradients,
 } from './gradients.mjs';
 
 export const ACCENT_CATALOG = Object.freeze([
@@ -50,6 +52,7 @@ export const DEFAULT_PREFS = Object.freeze({
   enabled: true,
   gradient: 'grad-aurora',
   customGradient: DEFAULT_CUSTOM_GRADIENT,
+  savedGradients: Object.freeze([]),
   opacity: 50,
   blur: 8,
   dim: 30,
@@ -73,13 +76,27 @@ export function sanitizePrefs(raw, base = DEFAULT_PREFS) {
   const fb = base && typeof base === 'object' ? { ...DEFAULT_PREFS, ...base } : { ...DEFAULT_PREFS };
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
 
+  const savedGradients = src.savedGradients !== undefined
+    ? sanitizeSavedGradients(src.savedGradients)
+    : sanitizeSavedGradients(fb.savedGradients);
+
+  const isKnownGradient = (id) =>
+    typeof id === 'string' &&
+    (GRADIENT_ID_SET.has(id) || savedGradients.some((item) => item.id === id));
+
+  let gradient = isKnownGradient(src.gradient)
+    ? src.gradient
+    : (isKnownGradient(fb.gradient) ? fb.gradient : CUSTOM_GRADIENT_ID);
+  if (!isKnownGradient(gradient)) {
+    gradient = DEFAULT_PREFS.gradient;
+  }
+
   return {
     schema: 1,
     enabled: typeof src.enabled === 'boolean' ? src.enabled : Boolean(fb.enabled),
-    gradient: typeof src.gradient === 'string' && GRADIENT_ID_SET.has(src.gradient)
-      ? src.gradient
-      : fb.gradient,
+    gradient,
     customGradient: sanitizeCustomGradient(src.customGradient, fb.customGradient),
+    savedGradients,
     opacity: clampInt(src.opacity, 0, 100, fb.opacity),
     blur: clampInt(src.blur, 0, 32, fb.blur),
     dim: clampInt(src.dim, 0, 85, fb.dim),

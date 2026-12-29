@@ -8,15 +8,19 @@ import {
   GRADIENT_CSS_VAR_KEYS,
   GRADIENT_IDS,
   SOLID_GRADIENT_ID,
+  UNIVERSAL_GLASS_COLORS,
   buildAllGradientCssVars,
   buildGradientGlassVars,
   buildGradientLayersCss,
+  extractDominantColorsFromPixels,
   hexToRgb,
   isActiveGradientId,
   isCustomWallpaperId,
+  isSavedGradientId,
   normalizeHexColor,
   resolveGradientSpec,
   sanitizeCustomGradient,
+  sanitizeSavedGradients,
 } from '../src/shared/gradients.mjs';
 import {
   ACCENT_CATALOG,
@@ -131,4 +135,71 @@ test('sanitizePrefs rejects invalid keys/image wallpaper IDs and clamps numeric 
   assert.equal(RADIUS_CATALOG.length, 3);
   assert.equal(MOTION_CATALOG.length, 3);
   assert.equal(CJK_SCALE_CATALOG.length, 3);
+});
+
+test('saved custom gradients sanitize, resolve, persist, and gracefully fall back when deleted', () => {
+  assert.equal(isSavedGradientId('saved-abc123'), true);
+  assert.equal(isSavedGradientId('grad-aurora'), false);
+  assert.equal(isSavedGradientId('saved-../evil'), false);
+
+  const saved = sanitizeSavedGradients([
+    { id: 'saved-sunset1', name: '  暮光暖橘  ', style: 'linear', angle: 120, colors: ['#FB923C', '#F43F5E'] },
+    { id: 'saved-sunset1', name: 'Duplicate ignored', style: 'mesh', angle: 90, colors: ['#000', '#fff'] },
+    { id: 'bad-id', name: 'Rejected', style: 'mesh', angle: 90, colors: ['#111', '#222'] },
+  ]);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].name, '暮光暖橘');
+  assert.equal(isActiveGradientId('saved-sunset1', saved), true);
+  assert.equal(isActiveGradientId('saved-sunset1', []), false);
+
+  const spec = resolveGradientSpec('saved-sunset1', DEFAULT_CUSTOM_GRADIENT, saved);
+  assert.ok(spec);
+  assert.equal(spec.style, 'linear');
+  assert.deepEqual(spec.colors, ['#FB923C', '#F43F5E']);
+
+  const withSaved = sanitizePrefs({ gradient: 'saved-sunset1', savedGradients: saved });
+  assert.equal(withSaved.gradient, 'saved-sunset1');
+  assert.equal(withSaved.savedGradients.length, 1);
+
+  const afterDelete = sanitizePrefs({ savedGradients: [] }, withSaved);
+  assert.equal(afterDelete.gradient, CUSTOM_GRADIENT_ID);
+});
+
+test('extractDominantColorsFromPixels matches chromatic left/right hues and falls back to universal glass on grayscale', () => {
+  // 4x2 image: left 2 columns bright blue (#2563EB), right 2 columns warm orange (#F97316)
+  const w = 4;
+  const h = 2;
+  const chroma = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const idx = (y * w + x) * 4;
+      if (x < 2) {
+        chroma[idx] = 37; chroma[idx + 1] = 99; chroma[idx + 2] = 235; chroma[idx + 3] = 255;
+      } else {
+        chroma[idx] = 249; chroma[idx + 1] = 115; chroma[idx + 2] = 22; chroma[idx + 3] = 255;
+      }
+    }
+  }
+  const matched = extractDominantColorsFromPixels(chroma, w, h);
+  assert.equal(matched.matched, true);
+  assert.equal(matched.colors.length, 3);
+  const [r0, , b0] = hexToRgb(matched.colors[0]);
+  const [r2, , b2] = hexToRgb(matched.colors[2]);
+  assert.ok(b0 > r0, `expected cool blue left prism rim, got ${matched.colors[0]}`);
+  assert.ok(r2 > b2, `expected warm orange right prism rim, got ${matched.colors[2]}`);
+
+  // Monochrome grayscale image -> universal silver crystal glass fallback
+  const gray = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i += 1) {
+    gray[i * 4] = 128; gray[i * 4 + 1] = 128; gray[i * 4 + 2] = 128; gray[i * 4 + 3] = 255;
+  }
+  const fallback = extractDominantColorsFromPixels(gray, w, h);
+  assert.equal(fallback.matched, false);
+  assert.deepEqual(fallback.colors, [...UNIVERSAL_GLASS_COLORS]);
+
+  // Light-mode sticky header never turns into dark concrete gray even with #000000 custom color stop
+  const darkStopVars = buildGradientGlassVars({ style: 'mesh', angle: 135, colors: ['#000000', '#F59E0B'] }, { dark: false });
+  const stickyMatch = /rgba\((\d+),\s*(\d+),\s*(\d+),/.exec(darkStopVars['--ag-grad-sidebar-sticky-light']);
+  assert.ok(stickyMatch);
+  assert.ok(Number(stickyMatch[1]) >= 240 && Number(stickyMatch[2]) >= 240 && Number(stickyMatch[3]) >= 240);
 });
