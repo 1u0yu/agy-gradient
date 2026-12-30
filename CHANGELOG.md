@@ -11,10 +11,12 @@ All notable changes to `agy-gradient` will be documented in this file.
 - **Full Unified Prism Liquid Glass Coverage**:
   - Settings modal backdrop now renders the active gradient/wallpaper + readability scrim seamlessly on an opaque theme base (zero chat bleed-through);
   - Glassified General Interface Layout radio cards (`Knowledge Work` / `Software Engineering`), segmented troughs (`toggle-group`), active convex lenses, dropdown pills, hex color inputs, switches, and sidebar search trough;
+  - Glassified **Automations** & **Plugins** (Marketplace + Installed) pages with translucent gradient/wallpaper pass-through, recessed search field, tab lenses, filter pill, featured spotlight card, plugin cards, and primary/secondary glass buttons;
   - Glassified changed-files summary header & `Review` pill, sidebar icon actions (`+`, `⋯`, archive), composer microphone & stop buttons, AI/user message action hover pills (timestamps intentionally preserved), and floating compact tooltips.
-- **Open-Source Release Readiness**: added GitHub CI/Release workflows (`.github/workflows/{ci,release}.yml`), Issue/PR templates, bilingual README overview, and non-affiliation disclaimer.
+- **Open-Source Release Readiness**: added GitHub CI/Release workflows (`.github/workflows/{ci,release}.yml`), Issue/PR templates, bilingual README overview with showcase screenshots, and non-affiliation disclaimer.
 
 ### Fixed
+- **Tailwind v4 `--color-*` Accent & Surface Propagation**: bound `--color-background`, `--color-primary`, `--color-primary-foreground`, `--color-link`, `--color-sidebar`, and `--color-border` so Automations/Plugins pages never render opaque white backdrops and all primary buttons react live to all 7 accent palettes.
 - **Maximized Aux Pane Text Overlap & Sidebar Slide Flash**: hides `[data-split-overlaid="true"]` and main content beneath `[data-side-panel-maximized]` under wallpaper mode, and clips sliding fill panes cleanly at the moving sash edge (`clip-path: inset(0%)`) instead of flashing an opaque drawer background during left/right sidebar transitions.
 - **Sidebar Section Headers under Custom Gradients & Wallpapers**: keeps the non-sticky `Conversations` header seamless/transparent and renders the sticky `Projects` header as a luminous Prism Glass bar with a light-mode luminance floor so dark custom stops never produce concrete-gray bars.
 - **Accent Swatches & CJK Model Selector Clipping**: excluded plugin accent swatches from native Settings radio-card glass overrides and preserved vertical overflow (`overflow-x: clip; overflow-y: visible`) on the model selector label so CJK descenders (e.g. `极高`) never clip.
