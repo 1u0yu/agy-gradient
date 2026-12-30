@@ -1,6 +1,6 @@
 {
   "name": "agy-gradient",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Prism Liquid Glass & pure-CSS mesh gradient theme engine with single-row composer bar for Google Antigravity Desktop — zero app.asar patching, zero external telemetry, zero bundled images.",
   "type": "module",
   "license": "MIT",

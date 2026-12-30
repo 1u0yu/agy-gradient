@@ -2,6 +2,20 @@
 
 All notable changes to `agy-gradient` will be documented in this file.
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- **Lightweight Compositor-Only Dynamic Gradients (`Aurora Flow` & `Soft Breathe`)**:
+  - Independent progressive-disclosure **Dynamic Gradient** toggle in both native **Settings → Appearance** and the Aux Pane studio (sub-controls for mode & pace stay cleanly hidden until enabled; defaults to `off` with guaranteed zero extra GPU layer, zero oversize backing texture, and zero event listeners);
+  - **Aurora Flow (`flow`)**: GPU-composited `transform`-only slow orbit sized to the exact minimal viewport diagonal (`hypot(100vw, 100vh)`), zero per-frame repaints;
+  - **Soft Breathe (`breathe`)**: combines slow aurora orbit with a pre-computed harmonious neighbor palette cross-fading strictly via GPU `opacity` (zero `filter: hue-rotate`, avoiding acid-green shifts on gold/yellow palettes and preserving dark/neutral anchors);
+  - **Three pace presets** (`Slow` / `Medium` / `Brisk`) and automatic **background & browser-hole pause** (`visibilitychange` + `animation-play-state: paused`).
+- **Independent Liquid Glass Toggle (`liquidGlass`)**: turn off iridescent Prism Liquid Glass borders, highlights, and colored glows anytime to switch the entire interface (including Settings, Automations, Plugins, Sidebar, Bubbles, and Aux Pane) to a clean 1px-hairline flat translucent style while preserving active gradients, dynamic motion, accents, corner radius, and single-row composer (also disables macOS/Linux `backdrop-filter` blur when off).
+- **Upgraded Host Selector & Token Probe (`scripts/probe-host.mjs`)**: now distinguishes core vs view-scoped selectors (including Automations & Plugins pages), reports live Tailwind v4 `--color-background` / `--color-primary` token bindings, and prints active AGY Gradient runtime state (`glass`, `bgMotion`, `bgSpeed`, `bgPaused`, `wpMode`).
+
+### Changed
+- **Streamlined Interaction Motion**: removed the redundant 3-way `Motion (Full / Reduced / Off)` row from Settings and Aux Pane UI in favor of the crisp built-in `Reduced` (`70–90ms`) cadence (preserving backwards compatibility with legacy `prefs.json` and automatic recovery when enabling Dynamic Gradient), replacing that row seamlessly with the new **Liquid Glass** toggle with zero added card height.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
