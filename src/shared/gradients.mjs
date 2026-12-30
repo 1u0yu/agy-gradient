@@ -57,6 +57,8 @@ const DARK_LENS_RGB = [34, 39, 54];
 export const GRADIENT_CSS_VAR_KEYS = Object.freeze([
   '--ag-grad-bg-light',
   '--ag-grad-bg-dark',
+  '--ag-grad-bg-alt-light',
+  '--ag-grad-bg-alt-dark',
   '--ag-grad-sidebar-sticky-light',
   '--ag-grad-sidebar-sticky-dark',
   '--ag-grad-glass-bg-light',
@@ -541,11 +543,61 @@ export function buildGradientGlassVars(spec, { dark = false } = {}) {
   };
 }
 
+function shiftBreathStopHex(hex, index) {
+  const [r, g, b] = hexToRgb(hex);
+  const [h, s, l] = rgbToHsl(r, g, b);
+  // Preserve near-black / near-white anchors so dark/light atmosphere never washes out
+  if (l < 0.12 || l > 0.92) {
+    return normalizeHexColor(hex, '#000000');
+  }
+  // Low-saturation / slate stops: subtle luminance breath without introducing synthetic hue
+  if (s < 0.10) {
+    const nextL = Math.max(0.24, Math.min(0.78, l + (index % 2 === 0 ? 0.06 : -0.05)));
+    const [nr, ng, nb] = hslToRgb(h, s, nextL);
+    return rgbToHex(nr, ng, nb);
+  }
+  // Chromatic stops: harmonious neighbor hue shift avoiding acid yellow-green mud zone (68..105deg)
+  const hn = ((h % 360) + 360) % 360;
+  let delta;
+  if (hn >= 34 && hn <= 74) {
+    delta = -18;
+  } else if (hn > 74 && hn <= 118) {
+    delta = 22;
+  } else {
+    delta = index === 1 ? -20 : 22;
+  }
+  const nextH = (hn + delta + 360) % 360;
+  const nextS = Math.max(0.32, Math.min(0.86, s + (index === 0 ? 0.03 : -0.02)));
+  const nextL = Math.max(0.24, Math.min(0.76, l + (index % 2 === 0 ? 0.03 : -0.02)));
+  const [nr, ng, nb] = hslToRgb(nextH, nextS, nextL);
+  return rgbToHex(nr, ng, nb);
+}
+
+/**
+ * Derive a pre-computed harmonious neighbor palette for compositor-only "Breathe" cross-fade.
+ * Keeps colors within the active Prism Glass harmony family and avoids muddy yellow-green shifts.
+ */
+export function buildBreathVariantSpec(rawSpec) {
+  const spec = sanitizeCustomGradient(rawSpec);
+  const shifted = spec.colors.map((hex, idx) => shiftBreathStopHex(hex, idx));
+  const rotatedColors = shifted.length === 3
+    ? [shifted[1], shifted[2], shifted[0]]
+    : [shifted[1], shifted[0]];
+  return {
+    style: spec.style,
+    angle: (spec.angle + 42) % 360,
+    colors: rotatedColors,
+  };
+}
+
 export function buildAllGradientCssVars(spec) {
   if (!spec || typeof spec !== 'object') return {};
+  const breathSpec = buildBreathVariantSpec(spec);
   return {
     '--ag-grad-bg-light': buildGradientLayersCss(spec, { dark: false }),
     '--ag-grad-bg-dark': buildGradientLayersCss(spec, { dark: true }),
+    '--ag-grad-bg-alt-light': buildGradientLayersCss(breathSpec, { dark: false }),
+    '--ag-grad-bg-alt-dark': buildGradientLayersCss(breathSpec, { dark: true }),
     ...buildGradientGlassVars(spec, { dark: false }),
     ...buildGradientGlassVars(spec, { dark: true }),
   };

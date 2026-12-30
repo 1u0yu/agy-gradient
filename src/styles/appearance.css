@@ -35,6 +35,7 @@ html[data-ag-grad-active="on"] #agy-gradient-bg::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
   opacity: var(--ag-wp-opacity, 0.50);
   transform: translateZ(0);
@@ -51,6 +52,124 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not
 html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-theme="dark"] #agy-gradient-bg::before,
 html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-wp-mode="custom"])[data-ag-grad-theme="dark"] #agy-gradient-bg::before {
   background: var(--ag-grad-bg-dark);
+}
+
+/* --- 1b. Optional Compositor-Only Dynamic Gradient Motion (Flow / Breathe) ---
+ * Zero-overhead guarantee when OFF: default ::before stays inset: 0 with no oversize
+ * texture, no ::after layer, no will-change, and no animations.
+ * When ON: strictly GPU transform/opacity only (zero paint, zero filter: hue-rotate,
+ * minimal diagonal hypot(100vw, 100vh) bounding box), auto-paused when hidden. */
+@keyframes ag-grad-flow-orbit {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1.02);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg) scale(1.02);
+  }
+}
+
+@keyframes ag-grad-breathe-base {
+  0%, 100% {
+    opacity: var(--ag-wp-opacity, 0.50);
+  }
+  50% {
+    opacity: calc(var(--ag-wp-opacity, 0.50) * 0.22);
+  }
+}
+
+@keyframes ag-grad-breathe-alt-orbit {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg) scale(1.03);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1.03);
+  }
+}
+
+@keyframes ag-grad-breathe-alt-opacity {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: var(--ag-wp-opacity, 0.50);
+  }
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-bg-motion] {
+  --ag-bg-flow-dur: 48s;
+  --ag-bg-breathe-dur: 26s;
+  --ag-bg-play-state: running;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-bg-speed="medium"] {
+  --ag-bg-flow-dur: 28s;
+  --ag-bg-breathe-dur: 16s;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-bg-speed="fast"] {
+  --ag-bg-flow-dur: 14s;
+  --ag-bg-breathe-dur: 9s;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-bg-paused="1"],
+html[data-ag-grad-active="on"] body[data-has-browser-hole="true"],
+html[data-ag-grad-active="on"] body[data-has-drawer-browser-hole="true"] {
+  --ag-bg-play-state: paused;
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"]:not([data-ag-grad-motion="off"]):is([data-ag-grad-bg-motion="flow"], [data-ag-grad-bg-motion="breathe"]) #agy-gradient-bg::before {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 144vmax;
+  height: 144vmax;
+  width: calc(hypot(100vw, 100vh) + 4px);
+  height: calc(hypot(100vw, 100vh) + 4px);
+  will-change: transform;
+  animation: ag-grad-flow-orbit var(--ag-bg-flow-dur, 48s) linear infinite;
+  animation-play-state: var(--ag-bg-play-state, running);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"]:not([data-ag-grad-motion="off"])[data-ag-grad-bg-motion="breathe"] #agy-gradient-bg::before {
+  will-change: transform, opacity;
+  animation:
+    ag-grad-flow-orbit var(--ag-bg-flow-dur, 48s) linear infinite,
+    ag-grad-breathe-base var(--ag-bg-breathe-dur, 26s) ease-in-out infinite;
+  animation-play-state: var(--ag-bg-play-state, running), var(--ag-bg-play-state, running);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"]:not([data-ag-grad-motion="off"])[data-ag-grad-bg-motion="breathe"] #agy-gradient-bg::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 144vmax;
+  height: 144vmax;
+  width: calc(hypot(100vw, 100vh) + 4px);
+  height: calc(hypot(100vw, 100vh) + 4px);
+  pointer-events: none;
+  opacity: 0;
+  background: var(--ag-grad-bg-alt-light);
+  will-change: transform, opacity;
+  animation:
+    ag-grad-breathe-alt-orbit calc(var(--ag-bg-flow-dur, 48s) * 1.35) linear infinite,
+    ag-grad-breathe-alt-opacity var(--ag-bg-breathe-dur, 26s) ease-in-out infinite;
+  animation-play-state: var(--ag-bg-play-state, running), var(--ag-bg-play-state, running);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"]:not([data-ag-grad-motion="off"])[data-ag-grad-bg-motion="breathe"][data-ag-grad-theme="dark"] #agy-gradient-bg::after {
+  background: var(--ag-grad-bg-alt-dark);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-bg-motion][data-ag-grad-bg-paused="1"] #agy-gradient-bg::before,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-bg-motion][data-ag-grad-bg-paused="1"] #agy-gradient-bg::after,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-bg-motion] body[data-has-browser-hole="true"] #agy-gradient-bg::before,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-bg-motion] body[data-has-browser-hole="true"] #agy-gradient-bg::after,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-bg-motion] body[data-has-drawer-browser-hole="true"] #agy-gradient-bg::before,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-wp-mode="gradient"][data-ag-grad-bg-motion] body[data-has-drawer-browser-hole="true"] #agy-gradient-bg::after {
+  animation-play-state: paused;
 }
 
 /* User-uploaded custom wallpaper image plane (hidden unless wp-mode="custom") */
@@ -174,9 +293,9 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-theme="
 }
 
 /* --- 3. Dynamic --ag-grad-* Prism Liquid Glass Tint Harmony (Light / Dark) --- */
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]),
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]) body,
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]) body[data-agy-theme] {
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]):not([data-ag-grad-glass="off"]),
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]):not([data-ag-grad-glass="off"]) body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""]):not([data-ag-grad-theme="dark"]):not([data-ag-grad-glass="off"]) body[data-agy-theme] {
   --ag-wp-sidebar-sticky: var(--ag-grad-sidebar-sticky-light, rgba(246, 249, 255, 0.96));
   --ag-glass-bg: var(--ag-grad-glass-bg-light, linear-gradient(135deg, rgba(232, 248, 255, 0.78) 0%, rgba(255, 255, 255, 0.74) 50%, rgba(242, 236, 255, 0.76) 100%));
   --ag-glass-panel: var(--ag-grad-glass-panel-light, linear-gradient(135deg, rgba(236, 249, 255, 0.84) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(244, 238, 255, 0.84) 100%));
@@ -197,10 +316,10 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not
   --ag-glass-hairline: var(--ag-grad-glass-hairline-light, rgba(99, 102, 241, 0.14));
 }
 
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"],
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"] body,
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"] body[data-agy-theme],
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"] body[data-agy-theme].dark {
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"]:not([data-ag-grad-glass="off"]),
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"]:not([data-ag-grad-glass="off"]) body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"]:not([data-ag-grad-glass="off"]) body[data-agy-theme],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not([data-ag-grad-id="none"]):not([data-ag-grad-id=""])[data-ag-grad-theme="dark"]:not([data-ag-grad-glass="off"]) body[data-agy-theme].dark {
   --ag-wp-sidebar-sticky: var(--ag-grad-sidebar-sticky-dark, rgba(16, 19, 30, 0.96));
   --ag-glass-bg: var(--ag-grad-glass-bg-dark, linear-gradient(135deg, rgba(18, 38, 56, 0.78) 0%, rgba(20, 24, 38, 0.72) 50%, rgba(32, 24, 54, 0.78) 100%));
   --ag-glass-panel: var(--ag-grad-glass-panel-dark, linear-gradient(135deg, rgba(16, 34, 52, 0.84) 0%, rgba(18, 22, 34, 0.80) 50%, rgba(30, 22, 50, 0.84) 100%));
@@ -219,6 +338,59 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-id]:not
   --ag-glass-lens-rim: var(--ag-grad-glass-lens-rim-dark, inset 0 1.5px 0 rgba(224, 242, 254, 0.36), inset 1.5px 0 0 rgba(56, 189, 248, 0.56), inset -1.5px 0 0 rgba(167, 139, 250, 0.56), inset 0 -1px 0 rgba(0, 0, 0, 0.38));
   --ag-glass-lens-shadow: var(--ag-grad-glass-lens-shadow-dark, 0 4px 12px -2px rgba(0, 0, 0, 0.48), -2px 2px 10px -2px rgba(56, 189, 248, 0.24), 2px 2px 10px -2px rgba(167, 139, 250, 0.24));
   --ag-glass-hairline: rgba(255, 255, 255, 0.14);
+}
+
+/* --- 3b. Clean Minimal Flat Surface Override (when Liquid Glass is OFF) --- */
+html[data-ag-grad-active="on"][data-ag-grad-glass="off"]:not([data-ag-grad-theme="dark"]),
+html[data-ag-grad-active="on"][data-ag-grad-glass="off"]:not([data-ag-grad-theme="dark"]) body,
+html[data-ag-grad-active="on"][data-ag-grad-glass="off"]:not([data-ag-grad-theme="dark"]) body[data-agy-theme],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-glass="off"]:not([data-ag-grad-theme="dark"]),
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-glass="off"]:not([data-ag-grad-theme="dark"]) body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-glass="off"]:not([data-ag-grad-theme="dark"]) body[data-agy-theme] {
+  --ag-glass-bg: linear-gradient(0deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.88));
+  --ag-glass-panel: linear-gradient(0deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92));
+  --ag-glass-bubble: linear-gradient(0deg, rgba(244, 246, 250, 0.86), rgba(244, 246, 250, 0.86));
+  --ag-glass-dock-bg: linear-gradient(0deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.88));
+  --ag-glass-dock-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.10);
+  --ag-glass-dock-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.09);
+  --ag-glass-pill-bg: linear-gradient(0deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82));
+  --ag-glass-pill-hover: linear-gradient(0deg, rgba(244, 246, 250, 0.96), rgba(244, 246, 250, 0.96));
+  --ag-glass-pill-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.09), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ag-glass-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.09);
+  --ag-glass-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.07);
+  --ag-glass-trough-bg: linear-gradient(0deg, rgba(15, 23, 42, 0.055), rgba(15, 23, 42, 0.055));
+  --ag-glass-trough-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --ag-glass-lens-bg: linear-gradient(0deg, #FFFFFF, #FFFFFF);
+  --ag-glass-lens-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.10);
+  --ag-glass-lens-shadow: 0 1px 3px rgba(15, 23, 42, 0.09);
+  --ag-glass-hairline: rgba(15, 23, 42, 0.10);
+}
+
+html[data-ag-grad-active="on"][data-ag-grad-glass="off"][data-ag-grad-theme="dark"],
+html[data-ag-grad-active="on"][data-ag-grad-glass="off"][data-ag-grad-theme="dark"] body,
+html[data-ag-grad-active="on"][data-ag-grad-glass="off"][data-ag-grad-theme="dark"] body[data-agy-theme],
+html[data-ag-grad-active="on"][data-ag-grad-glass="off"][data-ag-grad-theme="dark"] body[data-agy-theme].dark,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-glass="off"][data-ag-grad-theme="dark"],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-glass="off"][data-ag-grad-theme="dark"] body,
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-glass="off"][data-ag-grad-theme="dark"] body[data-agy-theme],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"][data-ag-grad-glass="off"][data-ag-grad-theme="dark"] body[data-agy-theme].dark {
+  --ag-glass-bg: linear-gradient(0deg, rgba(22, 24, 31, 0.88), rgba(22, 24, 31, 0.88));
+  --ag-glass-panel: linear-gradient(0deg, rgba(22, 24, 31, 0.92), rgba(22, 24, 31, 0.92));
+  --ag-glass-bubble: linear-gradient(0deg, rgba(32, 35, 44, 0.86), rgba(32, 35, 44, 0.86));
+  --ag-glass-dock-bg: linear-gradient(0deg, rgba(22, 24, 31, 0.88), rgba(22, 24, 31, 0.88));
+  --ag-glass-dock-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --ag-glass-dock-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.48);
+  --ag-glass-pill-bg: linear-gradient(0deg, rgba(32, 35, 44, 0.84), rgba(32, 35, 44, 0.84));
+  --ag-glass-pill-hover: linear-gradient(0deg, rgba(44, 48, 60, 0.94), rgba(44, 48, 60, 0.94));
+  --ag-glass-pill-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --ag-glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --ag-glass-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.42);
+  --ag-glass-trough-bg: linear-gradient(0deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06));
+  --ag-glass-trough-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --ag-glass-lens-bg: linear-gradient(0deg, rgba(46, 50, 62, 0.98), rgba(46, 50, 62, 0.98));
+  --ag-glass-lens-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --ag-glass-lens-shadow: 0 1px 4px rgba(0, 0, 0, 0.36);
+  --ag-glass-hairline: rgba(255, 255, 255, 0.10);
 }
 
 /* --- 4. Consolidated Host Surface Binding for Active Gradient Backdrop --- */
@@ -288,8 +460,8 @@ html[data-ag-grad-active="on"][data-ag-grad-motion="off"] :is(#antigravity\.agen
   transition: none;
 }
 
-/* --- 7. Dual-OS Backdrop Blur Policy (macOS/Linux subtle blur; Win32 zero blur) --- */
-html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"]:not([data-ag-grad-platform="win32"]) body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) :is(.bg-sidebar:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]), [data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-overlay"]) {
+/* --- 7. Dual-OS Backdrop Blur Policy (macOS/Linux subtle blur when Liquid Glass ON; Win32 zero blur) --- */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"]:not([data-ag-grad-platform="win32"]):not([data-ag-grad-glass="off"]) body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) :is(.bg-sidebar:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]), [data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-overlay"]) {
   backdrop-filter: blur(12px) saturate(122%);
   -webkit-backdrop-filter: blur(12px) saturate(122%);
 }

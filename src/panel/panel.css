@@ -119,6 +119,42 @@
   --preview-canvas: #0c1220;
 }
 
+/* Clean Minimal Flat Translucent Mode (Liquid Glass disabled) — Light */
+:root[data-glass="off"] {
+  --bg-card-base: rgba(255, 255, 255, 0.88);
+  --bg-card-subtle: rgba(248, 250, 252, 0.84);
+  --glass-bg: none;
+  --glass-panel: none;
+  --glass-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.10);
+  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --glass-trough-bg: rgba(15, 23, 42, 0.055);
+  --glass-trough-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --glass-lens-bg: rgba(255, 255, 255, 0.96);
+  --glass-lens-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.09);
+  --glass-lens-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --glass-pill-bg: rgba(255, 255, 255, 0.78);
+  --glass-pill-hover: rgba(255, 255, 255, 0.96);
+  --glass-pill-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.11), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Clean Minimal Flat Translucent Mode (Liquid Glass disabled) — Dark */
+:root[data-theme="dark"][data-glass="off"] {
+  --bg-card-base: rgba(17, 22, 33, 0.88);
+  --bg-card-subtle: rgba(22, 28, 41, 0.84);
+  --glass-bg: none;
+  --glass-panel: none;
+  --glass-rim: inset 0 0 0 1px rgba(148, 163, 184, 0.16);
+  --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+  --glass-trough-bg: rgba(10, 14, 22, 0.50);
+  --glass-trough-rim: inset 0 0 0 1px rgba(148, 163, 184, 0.16);
+  --glass-lens-bg: rgba(38, 45, 61, 0.94);
+  --glass-lens-rim: inset 0 0 0 1px rgba(148, 163, 184, 0.22);
+  --glass-lens-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --glass-pill-bg: rgba(30, 36, 50, 0.76);
+  --glass-pill-hover: rgba(42, 50, 68, 0.90);
+  --glass-pill-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.18), 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
 :root[data-motion="off"] {
   --dur-ui: 0ms;
 }
@@ -357,6 +393,10 @@ body::before {
   box-shadow: 0 2px 8px -2px var(--accent-ring);
 }
 
+:root[data-glass="off"] .prism-btn.is-primary {
+  box-shadow: none;
+}
+
 .prism-btn.is-primary:hover:not(:disabled) {
   filter: brightness(1.06);
   background: var(--accent);
@@ -482,7 +522,12 @@ body::before {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
+:root[data-glass="off"] .preview-stage {
+  box-shadow: none;
+}
+
 .preview-bg-layer,
+.preview-bg-alt,
 .preview-scrim-layer {
   position: absolute;
   inset: 0;
@@ -490,13 +535,120 @@ body::before {
   transition: opacity var(--dur-ui) var(--ease-ui);
 }
 
-.preview-bg-layer {
+.preview-bg-layer,
+.preview-bg-alt {
+  z-index: 0;
   background-size: cover;
   background-position: center;
 }
 
+.preview-bg-alt {
+  display: none;
+  opacity: 0;
+  transition: none;
+}
+
 .preview-scrim-layer {
+  z-index: 1;
   background: rgb(var(--preview-scrim-rgb));
+}
+
+@keyframes preview-bg-flow-orbit {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1.02);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg) scale(1.02);
+  }
+}
+
+@keyframes preview-bg-breathe-base {
+  0%, 100% {
+    opacity: var(--preview-bg-opacity, 0.50);
+  }
+  50% {
+    opacity: calc(var(--preview-bg-opacity, 0.50) * 0.22);
+  }
+}
+
+@keyframes preview-bg-breathe-alt-orbit {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg) scale(1.03);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1.03);
+  }
+}
+
+@keyframes preview-bg-breathe-alt-opacity {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: var(--preview-bg-opacity, 0.50);
+  }
+}
+
+.preview-canvas[data-bg-motion] {
+  --preview-flow-dur: 24s;
+  --preview-breathe-dur: 14s;
+  --preview-bg-play-state: running;
+}
+
+.preview-canvas[data-bg-motion][data-bg-speed="medium"] {
+  --preview-flow-dur: 14s;
+  --preview-breathe-dur: 8.5s;
+}
+
+.preview-canvas[data-bg-motion][data-bg-speed="fast"] {
+  --preview-flow-dur: 7.5s;
+  --preview-breathe-dur: 4.8s;
+}
+
+.preview-canvas[data-bg-motion][data-bg-paused="1"] {
+  --preview-bg-play-state: paused;
+}
+
+.preview-canvas[data-bg-motion="flow"] .preview-bg,
+.preview-canvas[data-bg-motion="breathe"] .preview-bg {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: max(125%, 300px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  will-change: transform;
+  animation: preview-bg-flow-orbit var(--preview-flow-dur, 24s) linear infinite;
+  animation-play-state: var(--preview-bg-play-state, running);
+}
+
+.preview-canvas[data-bg-motion="breathe"] .preview-bg {
+  transition: none;
+  will-change: transform, opacity;
+  animation:
+    preview-bg-flow-orbit var(--preview-flow-dur, 24s) linear infinite,
+    preview-bg-breathe-base var(--preview-breathe-dur, 14s) ease-in-out infinite;
+  animation-play-state: var(--preview-bg-play-state, running), var(--preview-bg-play-state, running);
+}
+
+.preview-canvas[data-bg-motion="breathe"] .preview-bg-alt {
+  display: block;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: max(125%, 300px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  will-change: transform, opacity;
+  animation:
+    preview-bg-breathe-alt-orbit calc(var(--preview-flow-dur, 24s) * 1.35) linear infinite,
+    preview-bg-breathe-alt-opacity var(--preview-breathe-dur, 14s) ease-in-out infinite;
+  animation-play-state: var(--preview-bg-play-state, running), var(--preview-bg-play-state, running);
+}
+
+.preview-canvas[data-bg-motion][data-bg-paused="1"] .preview-bg,
+.preview-canvas[data-bg-motion][data-bg-paused="1"] .preview-bg-alt {
+  animation-play-state: paused;
 }
 
 .preview-window {
@@ -633,6 +785,10 @@ body::before {
   align-items: center;
   gap: 5px;
   transition: border-radius var(--dur-ui) var(--ease-ui);
+}
+
+:root[data-glass="off"] .preview-composer {
+  box-shadow: var(--glass-rim), var(--glass-shadow);
 }
 
 .preview-composer.is-two-row {
@@ -1206,6 +1362,41 @@ body::before {
   height: 1px;
   background: var(--border-subtle);
   margin: 10px 0;
+}
+
+/* Dynamic Gradient Progressive-Disclosure Controls */
+.control-divider.is-hidden,
+.dynamic-group.is-hidden,
+.dynamic-sub.is-hidden,
+.dynamic-note.is-hidden {
+  display: none;
+}
+
+.dynamic-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dynamic-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: var(--radius-control);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.dynamic-note {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--status-warn-bg);
+  color: var(--status-warn-ink);
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 1.4;
 }
 
 /* Layout & Polish Rows */

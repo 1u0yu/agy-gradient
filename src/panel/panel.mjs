@@ -17,7 +17,9 @@ import {
   SAVED_GRADIENT_PREFIX,
   SOLID_GRADIENT_ID,
   buildAllGradientCssVars,
+  buildBreathVariantSpec,
   buildGradientLayersCss,
+  isActiveGradientId,
   normalizeHexColor,
   resolveGradientSpec,
   sanitizeCustomGradient,
@@ -28,8 +30,9 @@ import {
   ALLOWED_WALLPAPER_MIMES,
   CJK_SCALE_CATALOG,
   DEFAULT_PREFS,
+  GRADIENT_MOTION_CATALOG,
+  GRADIENT_MOTION_SPEED_CATALOG,
   MAX_CUSTOM_WALLPAPER_BYTES,
-  MOTION_CATALOG,
   RADIUS_CATALOG,
   sanitizePrefs,
 } from '/shared/prefs.mjs';
@@ -101,13 +104,19 @@ const I18N = {
     wallpaperOpacityLabel: '壁纸透明度',
     blurLabel: '模糊',
     scrimLabel: '可读性遮罩',
+    dynamicGradientLabel: '动态渐变',
+    dynamicGradientSub: '关闭保持纯静态零开销，切后台自动暂停',
+    dynamicModeLabel: '动效模式',
+    dynamicSpeedLabel: '变化节奏',
+    dynamicPausedHint: '界面动效已关闭，动态渐变已自动暂停',
     sectionAccentRadius: '强调色与圆角',
     accentLabel: '强调色',
     radiusLabel: '圆角风格',
     sectionLayoutPolish: '布局与细节',
     singleRowLabel: '单行融合输入栏',
     singleRowSub: '将底部操作栏与输入框融合为紧凑单行胶囊',
-    motionLabel: '动效',
+    liquidGlassLabel: '液态玻璃',
+    liquidGlassSub: '关闭后切为极简通透扁平风格，保留渐变与强调色',
     cjkScaleLabel: '中文字体微调',
     resetBtn: '恢复默认',
     resetDone: '已恢复默认配置',
@@ -177,13 +186,19 @@ const I18N = {
     wallpaperOpacityLabel: 'Wallpaper Opacity',
     blurLabel: 'Blur',
     scrimLabel: 'Readability Scrim',
+    dynamicGradientLabel: 'Dynamic Gradient',
+    dynamicGradientSub: 'Zero overhead when off; pauses in background',
+    dynamicModeLabel: 'Effect Mode',
+    dynamicSpeedLabel: 'Pace',
+    dynamicPausedHint: 'Interface motion is Off — dynamic gradient paused',
     sectionAccentRadius: 'Accent & Corner Radius',
     accentLabel: 'Accent',
     radiusLabel: 'Corner Radius',
     sectionLayoutPolish: 'Layout & Polish',
     singleRowLabel: 'Single-Row Composer',
     singleRowSub: 'Fuse composer actions into one compact glass capsule',
-    motionLabel: 'Motion',
+    liquidGlassLabel: 'Liquid Glass',
+    liquidGlassSub: 'Clean flat translucent style while keeping gradients and accents',
     cjkScaleLabel: 'CJK Scale',
     resetBtn: 'Reset Defaults',
     resetDone: 'Defaults restored',
@@ -234,9 +249,12 @@ const state = {
     gradients: GRADIENT_CATALOG,
     accents: ACCENT_CATALOG,
     radii: RADIUS_CATALOG,
-    motions: MOTION_CATALOG,
+    gradientMotions: GRADIENT_MOTION_CATALOG,
+    gradientMotionSpeeds: GRADIENT_MOTION_SPEED_CATALOG,
     cjkScales: CJK_SCALE_CATALOG,
   },
+  lastDynamicMode: 'flow',
+  previewVisibilityBound: false,
   reconnecting: false,
   uploadingWallpaper: false,
   inFlightPosts: 0,
@@ -514,8 +532,17 @@ async function fetchInitialState() {
         if (Array.isArray(data.catalogs.radii) && data.catalogs.radii.length) {
           state.catalogs.radii = data.catalogs.radii;
         }
-        if (Array.isArray(data.catalogs.motions) && data.catalogs.motions.length) {
-          state.catalogs.motions = data.catalogs.motions;
+        if (
+          Array.isArray(data.catalogs.gradientMotions) &&
+          data.catalogs.gradientMotions.some((m) => m && m.id !== 'off')
+        ) {
+          state.catalogs.gradientMotions = data.catalogs.gradientMotions;
+        }
+        if (
+          Array.isArray(data.catalogs.gradientMotionSpeeds) &&
+          data.catalogs.gradientMotionSpeeds.length
+        ) {
+          state.catalogs.gradientMotionSpeeds = data.catalogs.gradientMotionSpeeds;
         }
         if (Array.isArray(data.catalogs.cjkScales) && data.catalogs.cjkScales.length) {
           state.catalogs.cjkScales = data.catalogs.cjkScales;
@@ -673,6 +700,7 @@ async function handleReset() {
   try {
     const data = await apiRequest('POST', '/api/reset', {});
     if (seq === state.saveSeq && data && data.ok) {
+      state.lastDynamicMode = 'flow';
       if (data.prefs) state.prefs = sanitizePrefs(data.prefs, DEFAULT_PREFS);
       if (data.status) state.status = { ...state.status, ...data.status };
       applyVisualTokens();
@@ -789,6 +817,7 @@ function applyVisualTokens() {
   const spec = getActiveGradientSpec();
 
   root.setAttribute('data-motion', state.prefs.motion);
+  root.setAttribute('data-glass', state.prefs.liquidGlass !== false ? 'on' : 'off');
   root.setAttribute('data-gradient-active', spec ? 'true' : 'false');
 
   if (spec) {
@@ -925,10 +954,38 @@ function buildNoticeCard() {
   return card;
 }
 
+function syncPreviewPausedState() {
+  if (!refs.previewCanvas) return;
+  if (document.hidden) {
+    refs.previewCanvas.setAttribute('data-bg-paused', '1');
+  } else {
+    refs.previewCanvas.removeAttribute('data-bg-paused');
+  }
+}
+
+function setPreviewVisibilityListener(active) {
+  if (active) {
+    if (!state.previewVisibilityBound) {
+      document.addEventListener('visibilitychange', syncPreviewPausedState);
+      state.previewVisibilityBound = true;
+    }
+    syncPreviewPausedState();
+  } else {
+    if (state.previewVisibilityBound) {
+      document.removeEventListener('visibilitychange', syncPreviewPausedState);
+      state.previewVisibilityBound = false;
+    }
+    if (refs.previewCanvas) {
+      refs.previewCanvas.removeAttribute('data-bg-paused');
+    }
+  }
+}
+
 function buildPreviewCard() {
   const card = el('section', 'prism-card preview-card');
-  const stage = el('div', 'preview-stage');
-  const bgLayer = el('div', 'preview-bg-layer');
+  const stage = el('div', 'preview-stage preview-canvas');
+  const bgLayer = el('div', 'preview-bg-layer preview-bg');
+  const bgAltLayer = el('div', 'preview-bg-alt');
   const scrimLayer = el('div', 'preview-scrim-layer');
   const win = el('div', 'preview-window');
 
@@ -961,10 +1018,13 @@ function buildPreviewCard() {
   main.append(topbar, messages, composer);
 
   win.append(sidebar, main);
-  stage.append(bgLayer, scrimLayer, win);
+  stage.append(bgLayer, bgAltLayer, scrimLayer, win);
   card.appendChild(stage);
 
+  refs.previewCanvas = stage;
   refs.previewBgLayer = bgLayer;
+  refs.previewBgAltLayer = bgAltLayer;
+  refs.lastAltBgCss = '';
   refs.previewScrimLayer = scrimLayer;
   refs.previewBadge = badge;
   refs.previewMetrics = metrics;
@@ -1430,7 +1490,70 @@ function buildAtmosphereSection() {
   dimRow.append(dimHead, dimInput);
 
   stack.append(opRow, blurRow, dimRow);
-  card.append(head, stack);
+
+  // Independent Dynamic Gradient progressive-disclosure block (active gradients only)
+  const dynamicDivider = el('div', 'control-divider');
+  const dynamicGroup = el('div', 'control-group dynamic-group');
+
+  const dynamicToggleRow = el('div', 'toggle-row');
+  const dynamicCopy = el('div', 'toggle-copy');
+  const dynamicLabel = el('span', 'control-label');
+  const dynamicSubLabel = el('span', 'control-sub');
+  dynamicCopy.append(dynamicLabel, dynamicSubLabel);
+  const dynamicSwitch = createSwitchButton(() => {
+    const isOn = state.prefs.gradientMotion !== 'off';
+    const nextMode = isOn
+      ? 'off'
+      : (state.lastDynamicMode === 'breathe' ? 'breathe' : 'flow');
+    const patch = { gradientMotion: nextMode };
+    if (!isOn && state.prefs.motion === 'off') {
+      patch.motion = 'reduced';
+    }
+    commitPrefs(patch);
+  });
+  dynamicToggleRow.append(dynamicCopy, dynamicSwitch);
+
+  const dynamicSub = el('div', 'dynamic-sub is-hidden');
+
+  const dynamicModeGroup = el('div', 'control-group');
+  const dynamicModeLabel = el('span', 'control-label');
+  const dynamicModeTrough = el('div', 'segmented-trough');
+  const dynamicModeBtns = new Map();
+  for (const item of state.catalogs.gradientMotions) {
+    if (!item || item.id === 'off') continue;
+    const btn = el('button', 'seg-btn');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      state.lastDynamicMode = item.id;
+      commitPrefs({ gradientMotion: item.id });
+    });
+    dynamicModeTrough.appendChild(btn);
+    dynamicModeBtns.set(item.id, { btn, item });
+  }
+  dynamicModeGroup.append(dynamicModeLabel, dynamicModeTrough);
+
+  const dynamicSpeedGroup = el('div', 'control-group');
+  const dynamicSpeedLabel = el('span', 'control-label');
+  const dynamicSpeedTrough = el('div', 'segmented-trough');
+  const dynamicSpeedBtns = new Map();
+  for (const item of state.catalogs.gradientMotionSpeeds) {
+    if (!item) continue;
+    const btn = el('button', 'seg-btn');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      commitPrefs({ gradientMotionSpeed: item.id });
+    });
+    dynamicSpeedTrough.appendChild(btn);
+    dynamicSpeedBtns.set(item.id, { btn, item });
+  }
+  dynamicSpeedGroup.append(dynamicSpeedLabel, dynamicSpeedTrough);
+
+  const dynamicNote = el('span', 'control-sub dynamic-note is-hidden');
+
+  dynamicSub.append(dynamicModeGroup, dynamicSpeedGroup, dynamicNote);
+  dynamicGroup.append(dynamicToggleRow, dynamicSub);
+
+  card.append(head, stack, dynamicDivider, dynamicGroup);
 
   refs.atmoCard = card;
   refs.atmoTitle = title;
@@ -1444,6 +1567,17 @@ function buildAtmosphereSection() {
   refs.scrimLabel = dimLabel;
   refs.scrimVal = dimVal;
   refs.scrimInput = dimInput;
+  refs.dynamicDivider = dynamicDivider;
+  refs.dynamicGroup = dynamicGroup;
+  refs.dynamicLabel = dynamicLabel;
+  refs.dynamicSubLabel = dynamicSubLabel;
+  refs.dynamicSwitch = dynamicSwitch;
+  refs.dynamicSub = dynamicSub;
+  refs.dynamicModeLabel = dynamicModeLabel;
+  refs.dynamicModeBtns = dynamicModeBtns;
+  refs.dynamicSpeedLabel = dynamicSpeedLabel;
+  refs.dynamicSpeedBtns = dynamicSpeedBtns;
+  refs.dynamicNote = dynamicNote;
 
   return card;
 }
@@ -1528,21 +1662,16 @@ function buildLayoutPolishSection() {
   });
   singleRow.append(singleCopy, singleSwitch);
 
-  // Motion
-  const motionGroup = el('div', 'control-group');
-  const motionLabel = el('span', 'control-label');
-  const motionTrough = el('div', 'segmented-trough');
-  const motionBtns = new Map();
-  for (const item of state.catalogs.motions) {
-    const btn = el('button', 'seg-btn');
-    btn.type = 'button';
-    btn.addEventListener('click', () => {
-      commitPrefs({ motion: item.id });
-    });
-    motionTrough.appendChild(btn);
-    motionBtns.set(item.id, { btn, item });
-  }
-  motionGroup.append(motionLabel, motionTrough);
+  // Liquid Glass toggle
+  const glassRow = el('div', 'toggle-row');
+  const glassCopy = el('div', 'toggle-copy');
+  const glassLabel = el('span', 'control-label');
+  const glassSub = el('span', 'control-sub');
+  glassCopy.append(glassLabel, glassSub);
+  const glassSwitch = createSwitchButton(() => {
+    commitPrefs({ liquidGlass: !state.prefs.liquidGlass });
+  });
+  glassRow.append(glassCopy, glassSwitch);
 
   // CJK Scale
   const cjkGroup = el('div', 'control-group');
@@ -1567,7 +1696,7 @@ function buildLayoutPolishSection() {
   resetBtn.addEventListener('click', handleReset);
   footer.appendChild(resetBtn);
 
-  stack.append(singleRow, motionGroup, cjkGroup, footer);
+  stack.append(singleRow, glassRow, cjkGroup, footer);
   card.append(head, stack);
 
   refs.polishCard = card;
@@ -1575,8 +1704,9 @@ function buildLayoutPolishSection() {
   refs.singleLabel = singleLabel;
   refs.singleSub = singleSub;
   refs.singleSwitch = singleSwitch;
-  refs.motionLabel = motionLabel;
-  refs.motionBtns = motionBtns;
+  refs.glassLabel = glassLabel;
+  refs.glassSub = glassSub;
+  refs.glassSwitch = glassSwitch;
   refs.cjkLabel = cjkLabel;
   refs.cjkBtns = cjkBtns;
   refs.resetBtn = resetBtn;
@@ -1635,6 +1765,12 @@ function renderStaticCopy() {
   refs.opacityLabel.textContent = t('opacityLabel');
   refs.blurLabel.textContent = t('blurLabel');
   refs.scrimLabel.textContent = t('scrimLabel');
+  refs.dynamicLabel.textContent = t('dynamicGradientLabel');
+  refs.dynamicSubLabel.textContent = t('dynamicGradientSub');
+  refs.dynamicSwitch.setAttribute('aria-label', t('dynamicGradientLabel'));
+  refs.dynamicModeLabel.textContent = t('dynamicModeLabel');
+  refs.dynamicSpeedLabel.textContent = t('dynamicSpeedLabel');
+  refs.dynamicNote.textContent = t('dynamicPausedHint');
 
   refs.accentSectionTitle.textContent = t('sectionAccentRadius');
   refs.accentLabel.textContent = t('accentLabel');
@@ -1644,7 +1780,9 @@ function renderStaticCopy() {
   refs.singleLabel.textContent = t('singleRowLabel');
   refs.singleSub.textContent = t('singleRowSub');
   refs.singleSwitch.setAttribute('aria-label', t('singleRowLabel'));
-  refs.motionLabel.textContent = t('motionLabel');
+  refs.glassLabel.textContent = t('liquidGlassLabel');
+  refs.glassSub.textContent = t('liquidGlassSub');
+  refs.glassSwitch.setAttribute('aria-label', t('liquidGlassLabel'));
   refs.cjkLabel.textContent = t('cjkScaleLabel');
   refs.resetBtn.textContent = t('resetBtn');
 
@@ -1661,10 +1799,13 @@ function renderStaticCopy() {
     }
   }
 
-  for (const { btn, item } of refs.radiusBtns.values()) {
+  for (const { btn, item } of refs.dynamicModeBtns.values()) {
     btn.textContent = getPresetLabel(item);
   }
-  for (const { btn, item } of refs.motionBtns.values()) {
+  for (const { btn, item } of refs.dynamicSpeedBtns.values()) {
+    btn.textContent = getPresetLabel(item);
+  }
+  for (const { btn, item } of refs.radiusBtns.values()) {
     btn.textContent = getPresetLabel(item);
   }
   for (const { btn, item } of refs.cjkBtns.values()) {
@@ -1764,6 +1905,37 @@ function renderDynamicState() {
     refs.previewBgLayer.style.transform = '';
   }
   refs.previewScrimLayer.style.opacity = prefs.enabled ? String(prefs.dim / 100) : '0';
+
+  const isPreviewDynamic = Boolean(
+    prefs.enabled &&
+    activeSpec &&
+    prefs.gradientMotion !== 'off' &&
+    prefs.motion !== 'off'
+  );
+  if (isPreviewDynamic) {
+    refs.previewCanvas.setAttribute('data-bg-motion', prefs.gradientMotion);
+    refs.previewCanvas.setAttribute('data-bg-speed', prefs.gradientMotionSpeed);
+    refs.previewCanvas.style.setProperty('--preview-bg-opacity', String(prefs.opacity / 100));
+    if (prefs.gradientMotion === 'breathe') {
+      const nextAltBg = buildGradientLayersCss(buildBreathVariantSpec(activeSpec), { dark });
+      if (refs.lastAltBgCss !== nextAltBg) {
+        refs.previewBgAltLayer.style.backgroundImage = nextAltBg;
+        refs.lastAltBgCss = nextAltBg;
+      }
+    } else if (refs.lastAltBgCss !== '') {
+      refs.previewBgAltLayer.style.backgroundImage = '';
+      refs.lastAltBgCss = '';
+    }
+    setPreviewVisibilityListener(true);
+  } else {
+    refs.previewCanvas.removeAttribute('data-bg-motion');
+    refs.previewCanvas.removeAttribute('data-bg-speed');
+    refs.previewCanvas.removeAttribute('data-bg-paused');
+    refs.previewCanvas.style.removeProperty('--preview-bg-opacity');
+    refs.previewBgAltLayer.style.backgroundImage = '';
+    refs.lastAltBgCss = '';
+    setPreviewVisibilityListener(false);
+  }
 
   let activeGradName = t('previewSolid');
   if (!prefs.enabled) {
@@ -1925,6 +2097,28 @@ function renderDynamicState() {
   refs.scrimInput.value = String(prefs.dim);
   refs.scrimVal.textContent = `${prefs.dim}%`;
 
+  // Independent Dynamic Gradient controls (active gradients only)
+  const isActiveGradient = isActiveGradientId(prefs.gradient, prefs.savedGradients);
+  if (prefs.gradientMotion === 'flow' || prefs.gradientMotion === 'breathe') {
+    state.lastDynamicMode = prefs.gradientMotion;
+  }
+  const isDynamicOn = prefs.gradientMotion !== 'off';
+  refs.dynamicDivider.classList.toggle('is-hidden', !isActiveGradient);
+  refs.dynamicGroup.classList.toggle('is-hidden', !isActiveGradient);
+  refs.dynamicSwitch.setAttribute('aria-checked', isDynamicOn ? 'true' : 'false');
+  refs.dynamicSub.classList.toggle('is-hidden', !isDynamicOn);
+  refs.dynamicNote.classList.toggle('is-hidden', !(isDynamicOn && prefs.motion === 'off'));
+  for (const [id, entry] of refs.dynamicModeBtns.entries()) {
+    const active = prefs.gradientMotion === id;
+    entry.btn.classList.toggle('is-active', active);
+    entry.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+  for (const [id, entry] of refs.dynamicSpeedBtns.entries()) {
+    const active = prefs.gradientMotionSpeed === id;
+    entry.btn.classList.toggle('is-active', active);
+    entry.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
   // Accent Swatches
   const activeAccent =
     state.catalogs.accents.find((a) => a.id === prefs.accent) || state.catalogs.accents[0];
@@ -1948,11 +2142,7 @@ function renderDynamicState() {
 
   // Layout & Polish
   refs.singleSwitch.setAttribute('aria-checked', prefs.singleRowComposer ? 'true' : 'false');
-  for (const [id, entry] of refs.motionBtns.entries()) {
-    const active = prefs.motion === id;
-    entry.btn.classList.toggle('is-active', active);
-    entry.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  }
+  refs.glassSwitch.setAttribute('aria-checked', prefs.liquidGlass !== false ? 'true' : 'false');
   for (const [id, entry] of refs.cjkBtns.entries()) {
     const active = prefs.cjkFontScale === id;
     entry.btn.classList.toggle('is-active', active);

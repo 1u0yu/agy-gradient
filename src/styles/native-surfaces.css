@@ -709,7 +709,7 @@ html[data-ag-grad-active="on"][data-ag-grad-theme="dark"] [data-mention-menu] {
   color: var(--ag-ink, #F4F4F6);
 }
 
-html[data-ag-grad-active="on"]:not([data-ag-grad-platform="win32"]):not([data-ag-grad-motion="off"]) :is(#antigravity\.agentSidePanelInputBox > [data-mention-menu], [data-mention-menu]) {
+html[data-ag-grad-active="on"]:not([data-ag-grad-platform="win32"]):not([data-ag-grad-motion="off"]):not([data-ag-grad-glass="off"]) :is(#antigravity\.agentSidePanelInputBox > [data-mention-menu], [data-mention-menu]) {
   background-color: transparent;
   backdrop-filter: blur(20px) saturate(185%);
   -webkit-backdrop-filter: blur(20px) saturate(185%);

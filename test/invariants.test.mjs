@@ -71,6 +71,10 @@ function stripJsComments(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');
 }
 
+function stripCssComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
 test('security invariant: zero app.asar patching, zero builtin swarm edits, zero external fetch URLs', () => {
   const backendFiles = [
     ...listFiles(path.join(ROOT, 'src', 'cdp'), ['.mjs']),
@@ -115,6 +119,17 @@ test('CSS invariants: zero :has(), zero 100dvh, !important confined to host-over
 
   const panelCssText = fs.readFileSync(panelCss, 'utf8');
   assert.equal(/backdrop-filter\s*:/i.test(panelCssText), false, 'panel.css must avoid backdrop-filter');
+
+  const appearanceCss = path.join(ROOT, 'src', 'styles', 'appearance.css');
+  for (const file of [appearanceCss, panelCss]) {
+    const strippedCss = stripCssComments(fs.readFileSync(file, 'utf8'));
+    const rel = path.relative(ROOT, file);
+    assert.equal(
+      /hue-rotate\s*\(/i.test(strippedCss),
+      false,
+      `Forbidden hue-rotate filter rule in ${rel} (compositor-only guarantee)`
+    );
+  }
 
   const builtCss = fs.readFileSync(distCss, 'utf8');
   for (const key of GRADIENT_CSS_VAR_KEYS) {

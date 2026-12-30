@@ -10,6 +10,7 @@ import {
   SOLID_GRADIENT_ID,
   UNIVERSAL_GLASS_COLORS,
   buildAllGradientCssVars,
+  buildBreathVariantSpec,
   buildGradientGlassVars,
   buildGradientLayersCss,
   extractDominantColorsFromPixels,
@@ -26,6 +27,8 @@ import {
   ACCENT_CATALOG,
   CJK_SCALE_CATALOG,
   DEFAULT_PREFS,
+  GRADIENT_MOTION_CATALOG,
+  GRADIENT_MOTION_SPEED_CATALOG,
   MOTION_CATALOG,
   RADIUS_CATALOG,
   clampInt,
@@ -134,7 +137,125 @@ test('sanitizePrefs rejects invalid keys/image wallpaper IDs and clamps numeric 
   assert.equal(ACCENT_CATALOG.length, 7);
   assert.equal(RADIUS_CATALOG.length, 3);
   assert.equal(MOTION_CATALOG.length, 3);
+  assert.equal(GRADIENT_MOTION_CATALOG.length, 3);
+  assert.equal(GRADIENT_MOTION_SPEED_CATALOG.length, 3);
   assert.equal(CJK_SCALE_CATALOG.length, 3);
+});
+
+function rgbToHsl(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return [h * 60, s, l];
+}
+
+test('buildBreathVariantSpec preserves dark/neutral anchors, avoids acid-green shift, and emits distinct alt CSS layers', () => {
+  assert.ok(GRADIENT_CSS_VAR_KEYS.includes('--ag-grad-bg-alt-light'));
+  assert.ok(GRADIENT_CSS_VAR_KEYS.includes('--ag-grad-bg-alt-dark'));
+
+  const hexRe = /^#[0-9A-F]{6}$/;
+  for (const preset of GRADIENT_CATALOG) {
+    const variant = buildBreathVariantSpec(preset);
+    assert.equal(variant.style, preset.style);
+    assert.equal(variant.angle, (preset.angle + 42) % 360);
+    assert.equal(variant.colors.length, preset.colors.length);
+    for (const hex of variant.colors) {
+      assert.match(hex, hexRe, `invalid hex stop ${hex} for ${preset.id}`);
+    }
+
+    const vars = buildAllGradientCssVars(preset);
+    assert.ok(vars['--ag-grad-bg-alt-light'].includes('gradient('));
+    assert.ok(vars['--ag-grad-bg-alt-dark'].includes('gradient('));
+    assert.notEqual(vars['--ag-grad-bg-alt-light'], vars['--ag-grad-bg-light']);
+    assert.notEqual(vars['--ag-grad-bg-alt-dark'], vars['--ag-grad-bg-dark']);
+    assert.notEqual(vars['--ag-grad-bg-alt-light'], vars['--ag-grad-bg-alt-dark']);
+  }
+
+  // Preserves near-black #09090B and shifts bright yellow #FDE047 warmer (never into acid-green 68..105deg)
+  const warmDarkSpec = { style: 'mesh', angle: 135, colors: ['#09090B', '#B45309', '#FDE047'] };
+  const warmDarkBreath = buildBreathVariantSpec(warmDarkSpec);
+  assert.ok(warmDarkBreath.colors.includes('#09090B'), 'expected near-black #09090B anchor to be preserved');
+
+  const [origYellowHue] = rgbToHsl(...hexToRgb('#FDE047'));
+  // Stop index 2 (#FDE047) rotates to index 1 in 3-stop breath palette
+  const shiftedYellowHex = warmDarkBreath.colors[1];
+  const [shiftedYellowHue] = rgbToHsl(...hexToRgb(shiftedYellowHex));
+  assert.ok(
+    shiftedYellowHue < origYellowHue,
+    `expected #FDE047 (${origYellowHue.toFixed(1)}deg) to shift warmer, got ${shiftedYellowHex} (${shiftedYellowHue.toFixed(1)}deg)`
+  );
+  for (const hex of warmDarkBreath.colors) {
+    const [h, s] = rgbToHsl(...hexToRgb(hex));
+    if (s >= 0.10) {
+      assert.equal(
+        h >= 68 && h <= 105,
+        false,
+        `chromatic stop ${hex} landed in acid-green zone (${h.toFixed(1)}deg)`
+      );
+    }
+  }
+
+  // Preserves neutral grayscale without introducing synthetic vivid hue
+  const graySpec = { style: 'linear', angle: 90, colors: ['#525252', '#737373', '#A3A3A3'] };
+  const grayBreath = buildBreathVariantSpec(graySpec);
+  for (const hex of grayBreath.colors) {
+    assert.match(hex, hexRe);
+    const [, sat] = rgbToHsl(...hexToRgb(hex));
+    assert.ok(sat < 0.05, `expected neutral grayscale stop without synthetic vivid hue, got ${hex} (s=${sat.toFixed(3)})`);
+  }
+});
+
+test('sanitizePrefs validates gradientMotion and gradientMotionSpeed defaults, valid values, and invalid inputs', () => {
+  assert.equal(DEFAULT_PREFS.gradientMotion, 'off');
+  assert.equal(DEFAULT_PREFS.gradientMotionSpeed, 'slow');
+  assert.deepEqual(GRADIENT_MOTION_CATALOG.map((item) => item.id), ['off', 'flow', 'breathe']);
+  assert.deepEqual(GRADIENT_MOTION_SPEED_CATALOG.map((item) => item.id), ['slow', 'medium', 'fast']);
+
+  const defaults = sanitizePrefs({});
+  assert.equal(defaults.gradientMotion, 'off');
+  assert.equal(defaults.gradientMotionSpeed, 'slow');
+
+  for (const mode of ['off', 'flow', 'breathe']) {
+    assert.equal(sanitizePrefs({ gradientMotion: mode }).gradientMotion, mode);
+  }
+  for (const speed of ['slow', 'medium', 'fast']) {
+    assert.equal(sanitizePrefs({ gradientMotionSpeed: speed }).gradientMotionSpeed, speed);
+  }
+
+  const invalid = sanitizePrefs({ gradientMotion: 'rainbow', gradientMotionSpeed: 'turbo' });
+  assert.equal(invalid.gradientMotion, 'off');
+  assert.equal(invalid.gradientMotionSpeed, 'slow');
+
+  const preserved = sanitizePrefs(
+    { gradientMotion: 123, gradientMotionSpeed: '' },
+    { gradientMotion: 'breathe', gradientMotionSpeed: 'fast' }
+  );
+  assert.equal(preserved.gradientMotion, 'breathe');
+  assert.equal(preserved.gradientMotionSpeed, 'fast');
+});
+
+test('sanitizePrefs validates liquidGlass default, boolean values, invalid fallback, and partial-patch preservation', () => {
+  assert.equal(DEFAULT_PREFS.liquidGlass, true);
+  assert.equal(DEFAULT_PREFS.motion, 'reduced');
+
+  assert.equal(sanitizePrefs({}).liquidGlass, true);
+  assert.equal(sanitizePrefs({ liquidGlass: false }).liquidGlass, false);
+  assert.equal(sanitizePrefs({ liquidGlass: true }).liquidGlass, true);
+  assert.equal(sanitizePrefs({ liquidGlass: 'invalid' }).liquidGlass, true);
+
+  const disabled = sanitizePrefs({ liquidGlass: false });
+  assert.equal(sanitizePrefs({ accent: 'rose', gradient: 'grad-cyber' }, disabled).liquidGlass, false);
+  assert.equal(sanitizePrefs({ liquidGlass: 'invalid' }, disabled).liquidGlass, false);
 });
 
 test('saved custom gradients sanitize, resolve, persist, and gracefully fall back when deleted', () => {

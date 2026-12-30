@@ -30,13 +30,20 @@ export const PROBE_SELECTORS = Object.freeze([
   { key: 'model-selector-trigger', kind: 'token', token: 'model-selector-trigger' },
   { key: 'permissions-selector-trigger', kind: 'token', token: 'permissions-selector-trigger' },
   { key: 'context-usage-indicator', kind: 'token', token: 'context-usage-indicator' },
-  { key: 'overview-panel', kind: 'token', token: 'overview-panel' },
-  { key: 'overview-panel-host-gutter', kind: 'token', token: 'overview-panel-host-gutter' },
-  { key: 'overview-panel-host-sibling', kind: 'token', token: 'overview-panel-host-sibling' },
-  { key: 'overview-panel-host-overlay', kind: 'token', token: 'overview-panel-host-overlay' },
+  { key: 'overview-panel', kind: 'token', token: 'overview-panel', viewScoped: true },
+  { key: 'overview-panel-host-gutter', kind: 'token', token: 'overview-panel-host-gutter', viewScoped: true },
+  { key: 'overview-panel-host-sibling', kind: 'token', token: 'overview-panel-host-sibling', viewScoped: true },
+  { key: 'overview-panel-host-overlay', kind: 'token', token: 'overview-panel-host-overlay', viewScoped: true },
   { key: 'conversation-list-sidebar', kind: 'token', token: 'conversation-list-sidebar' },
   { key: 'sidebar-navigation-items', kind: 'token', token: 'sidebar-navigation-items' },
+  { key: 'automations-button', kind: 'token', token: 'automations-button' },
+  { key: 'plugins-button', kind: 'token', token: 'plugins-button' },
   { key: 'settings-button', kind: 'token', token: 'settings-button' },
+  { key: '[data-main-content-header]', kind: 'attr', attr: 'data-main-content-header' },
+  { key: '[data-main-content-body]', kind: 'attr', attr: 'data-main-content-body' },
+  { key: 'sidecars-view', kind: 'token', token: 'sidecars-view', viewScoped: true },
+  { key: 'plugins-tabs', kind: 'token', token: 'plugins-tabs', viewScoped: true },
+  { key: 'customization-card', kind: 'token', token: 'customization-card', viewScoped: true },
 ]);
 
 export function getCandidateDevToolsPortFiles(customFile = '') {
@@ -345,6 +352,13 @@ function buildReadOnlyProbeExpression() {
     grad: {
       styleId: DOM_IDS.STYLE,
       activeAttr: HTML_ATTRS.ACTIVE,
+      themeAttr: HTML_ATTRS.THEME,
+      platformAttr: HTML_ATTRS.PLATFORM,
+      wpModeAttr: HTML_ATTRS.WALLPAPER_MODE,
+      glassAttr: HTML_ATTRS.GLASS,
+      bgMotionAttr: HTML_ATTRS.BG_MOTION,
+      bgSpeedAttr: HTML_ATTRS.BG_SPEED,
+      bgPausedAttr: HTML_ATTRS.BG_PAUSED,
       globalKey: GLOBAL_API_KEY,
     },
   });
@@ -387,6 +401,10 @@ function buildReadOnlyProbeExpression() {
             const list = doc.querySelectorAll('.' + def.className);
             matchedBy.className += list.length;
             for (const el of list) matched.add(el);
+          } else if (def.kind === 'attr') {
+            const list = doc.querySelectorAll('[' + def.attr + ']');
+            matchedBy.dataTestId += list.length;
+            for (const el of list) matched.add(el);
           } else {
             const byTestId = doc.querySelectorAll('[data-testid="' + def.token + '"]');
             const byTooltip = doc.querySelectorAll('[data-tooltip-id="' + def.token + '"]');
@@ -428,8 +446,29 @@ function buildReadOnlyProbeExpression() {
     const agyGradientActive = Boolean(
       window[cfg.grad.globalKey] ||
       document.getElementById(cfg.grad.styleId) ||
-      (html && html.getAttribute(cfg.grad.activeAttr) === '1')
+      (html && html.getAttribute(cfg.grad.activeAttr) === 'on')
     );
+
+    let runtimeSnapshot = null;
+    if (html) {
+      let colorBg = '';
+      let colorPrimary = '';
+      try {
+        const csBody = getComputedStyle(document.body || html);
+        colorBg = csBody.getPropertyValue('--color-background').trim();
+        colorPrimary = csBody.getPropertyValue('--color-primary').trim();
+      } catch {}
+      runtimeSnapshot = {
+        theme: html.getAttribute(cfg.grad.themeAttr) || null,
+        platform: html.getAttribute(cfg.grad.platformAttr) || null,
+        wpMode: html.getAttribute(cfg.grad.wpModeAttr) || null,
+        glass: html.getAttribute(cfg.grad.glassAttr) || null,
+        bgMotion: html.getAttribute(cfg.grad.bgMotionAttr) || 'off',
+        bgSpeed: html.getAttribute(cfg.grad.bgSpeedAttr) || null,
+        bgPaused: html.getAttribute(cfg.grad.bgPausedAttr) === '1',
+        tailwindTokens: { colorBackground: colorBg, colorPrimary },
+      };
+    }
 
     return {
       title: document.title || '',
@@ -437,6 +476,7 @@ function buildReadOnlyProbeExpression() {
       frameDocsScanned: docs.length,
       agyStudioDetected,
       agyGradientActive,
+      runtimeSnapshot,
       selectors,
     };
   })()`;
@@ -516,6 +556,7 @@ export async function probeHost({ port: explicitPort = null, portFile = '' } = {
         frameDocsScanned: result ? result.frameDocsScanned : 0,
         agyStudioDetected: Boolean(result && result.agyStudioDetected),
         agyGradientActive: Boolean(result && result.agyGradientActive),
+        runtimeSnapshot: result ? result.runtimeSnapshot || null : null,
         selectors: result && result.selectors ? result.selectors : {},
       });
     } catch (err) {
@@ -554,8 +595,13 @@ export async function probeHost({ port: explicitPort = null, portFile = '' } = {
     };
   }
 
+  const coreDefs = PROBE_SELECTORS.filter((d) => !d.viewScoped);
   const presentSelectors = PROBE_SELECTORS.filter((d) => aggregateSelectors[d.key].present).map((d) => d.key);
   const missingSelectors = PROBE_SELECTORS.filter((d) => !aggregateSelectors[d.key].present).map((d) => d.key);
+  const corePresentCount = coreDefs.filter((d) => aggregateSelectors[d.key].present).length;
+  const primarySnapshot = targetReports.find((t) => t.agyGradientActive && t.runtimeSnapshot)?.runtimeSnapshot
+    || targetReports.find((t) => t.runtimeSnapshot)?.runtimeSnapshot
+    || null;
 
   return {
     ok: true,
@@ -571,10 +617,13 @@ export async function probeHost({ port: explicitPort = null, portFile = '' } = {
       probedOkTargets: targetReports.filter((t) => t.ok).length,
       totalSelectors: PROBE_SELECTORS.length,
       presentCount: presentSelectors.length,
+      coreTotal: coreDefs.length,
+      corePresentCount,
       missingCount: missingSelectors.length,
       missingSelectors,
       agyStudioDetected: targetReports.some((t) => t.agyStudioDetected),
       agyGradientActive: targetReports.some((t) => t.agyGradientActive),
+      runtimeSnapshot: primarySnapshot,
       selectors: aggregateSelectors,
     },
   };
@@ -614,18 +663,28 @@ function printHumanReport(report) {
   if (report.portFile) console.log(`PortFile : ${report.portFile}`);
   console.log(`Targets  : ${report.summary.probedOkTargets}/${report.summary.totalTargets} page(s) probed`);
   console.log(`Runtime  : AGY Gradient=${report.summary.agyGradientActive ? 'active' : 'inactive'}, AGY Studio=${report.summary.agyStudioDetected ? 'detected' : 'none'}`);
+  if (report.summary.runtimeSnapshot) {
+    const snap = report.summary.runtimeSnapshot;
+    const motionStr = snap.bgMotion && snap.bgMotion !== 'off'
+      ? `${snap.bgMotion}/${snap.bgSpeed || 'slow'}${snap.bgPaused ? ' (paused)' : ''}`
+      : 'off';
+    console.log(`State    : theme=${snap.theme || 'n/a'}, wpMode=${snap.wpMode || 'solid'}, glass=${snap.glass || 'n/a'}, bgMotion=${motionStr}`);
+    if (snap.tailwindTokens) {
+      console.log(`TW v4    : --color-background=${snap.tailwindTokens.colorBackground || 'n/a'}, --color-primary=${snap.tailwindTokens.colorPrimary || 'n/a'}`);
+    }
+  }
   console.log('');
   console.log('Selector Health:');
   for (const def of PROBE_SELECTORS) {
     const s = report.summary.selectors[def.key];
-    const mark = s.present ? '[OK]  ' : '[MISS]';
+    const mark = s.present ? '[OK]  ' : (def.viewScoped ? '[VIEW]' : '[MISS]');
     const detail = s.present
       ? `count=${s.totalCount} (visible=${s.totalVisible}, targets=${s.matchedTargets})`
-      : 'not found in active pages';
+      : (def.viewScoped ? 'not in current view (view-scoped)' : 'not found in active pages');
     console.log(`  ${mark} ${def.key.padEnd(36)} ${detail}`);
   }
   console.log('');
-  console.log(`Summary  : ${report.summary.presentCount}/${report.summary.totalSelectors} selectors present`);
+  console.log(`Summary  : ${report.summary.corePresentCount}/${report.summary.coreTotal} core selectors present (${report.summary.presentCount}/${report.summary.totalSelectors} total incl. view-scoped)`);
 }
 
 function isDirectEntrypoint() {

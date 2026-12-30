@@ -136,7 +136,25 @@ function createMockDom({ width = 560, dark = false, includeAgyStudio = false } =
     }
   }
 
+  const docListeners = new Map();
+  const getDocListenerSet = (type) => {
+    let set = docListeners.get(type);
+    if (!set) {
+      set = new Set();
+      docListeners.set(type, set);
+    }
+    return set;
+  };
+
   const doc = {
+    hidden: false,
+    visibilityState: 'visible',
+    addEventListener(type, fn) {
+      if (typeof fn === 'function') getDocListenerSet(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      docListeners.get(type)?.delete(fn);
+    },
     createElement: (tag) => new MockElement(tag, doc),
     getElementById(id) {
       return this.documentElement.querySelector(`#${id}`);
@@ -148,6 +166,22 @@ function createMockDom({ width = 560, dark = false, includeAgyStudio = false } =
       return this.documentElement.querySelector(sel);
     },
   };
+
+  function dispatchVisibilityChange() {
+    for (const fn of [...getDocListenerSet('visibilitychange')]) {
+      fn({ type: 'visibilitychange', target: doc });
+    }
+  }
+
+  function setDocumentHidden(hidden) {
+    doc.hidden = Boolean(hidden);
+    doc.visibilityState = doc.hidden ? 'hidden' : 'visible';
+    dispatchVisibilityChange();
+  }
+
+  function getVisibilityListenerCount() {
+    return docListeners.get('visibilitychange')?.size || 0;
+  }
   doc.documentElement = new MockElement('html', doc);
   doc.head = new MockElement('head', doc);
   doc.body = new MockElement('body', doc);
@@ -237,7 +271,23 @@ function createMockDom({ width = 560, dark = false, includeAgyStudio = false } =
     win.__agProjectCall = () => {};
   }
 
-  return { doc, win, footer, voiceFooter, shell, left, right, addCtx, modelWrap, ctxBtn, actionsWrap, resizeListeners };
+  return {
+    doc,
+    win,
+    footer,
+    voiceFooter,
+    shell,
+    left,
+    right,
+    addCtx,
+    modelWrap,
+    ctxBtn,
+    actionsWrap,
+    resizeListeners,
+    dispatchVisibilityChange,
+    setDocumentHidden,
+    getVisibilityListenerCount,
+  };
 }
 
 test('installRuntime applies Prism Liquid Glass, single-row footer tiers, and tears down cleanly', () => {
@@ -259,6 +309,7 @@ test('installRuntime applies Prism Liquid Glass, single-row footer tiers, and te
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.GRADIENT_ID), 'grad-aurora');
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.ACCENT), 'indigo');
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.SINGLE_ROW), 'on');
+  assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.GLASS), 'on');
   assert.ok(env.doc.getElementById(DOM_IDS.BG));
   assert.ok(env.doc.getElementById(DOM_IDS.BG_IMG));
   assert.ok(env.doc.getElementById(DOM_IDS.SCRIM));
@@ -301,11 +352,157 @@ test('installRuntime applies Prism Liquid Glass, single-row footer tiers, and te
   api.teardown();
   assert.equal(env.doc.getElementById(DOM_IDS.STYLE), null);
   assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.ACTIVE), null);
+  assert.equal(env.doc.documentElement.getAttribute(HTML_ATTRS.GLASS), null);
   for (const key of GRADIENT_CSS_VAR_KEYS) {
     assert.equal(env.doc.documentElement.style.getPropertyValue(key), '');
   }
   assert.equal(env.win[GLOBAL_API_KEY], undefined);
   assert.equal(env.win[GLOBAL_TEARDOWN_KEY], undefined);
+});
+
+test('liquidGlass preference toggles HTML_ATTRS.GLASS without disturbing gradient, accent, or single-row', () => {
+  assert.equal(HTML_ATTRS.GLASS, 'data-ag-grad-glass');
+  const env = createMockDom({ width: 540, dark: false });
+  const html = env.doc.documentElement;
+  const api = installRuntime({
+    doc: env.doc,
+    win: env.win,
+    initialCss: '/* test-css */',
+    initialPrefs: { gradient: 'grad-aurora', accent: 'indigo', radius: 'rounded', singleRowComposer: true },
+  });
+
+  // Defaults to 'on'
+  assert.equal(html.getAttribute(HTML_ATTRS.GLASS), 'on');
+  assert.equal(html.getAttribute(HTML_ATTRS.ACTIVE), 'on');
+  assert.equal(html.getAttribute(HTML_ATTRS.GRADIENT_ID), 'grad-aurora');
+  assert.equal(html.getAttribute(HTML_ATTRS.ACCENT), 'indigo');
+  assert.equal(html.getAttribute(HTML_ATTRS.SINGLE_ROW), 'on');
+
+  // Flip to 'off' while keeping active gradient, accent, and single-row intact
+  api.applyPrefs({ liquidGlass: false });
+  assert.equal(html.getAttribute(HTML_ATTRS.GLASS), 'off');
+  assert.equal(html.getAttribute(HTML_ATTRS.ACTIVE), 'on');
+  assert.equal(html.getAttribute(HTML_ATTRS.WALLPAPER), 'on');
+  assert.equal(html.getAttribute(HTML_ATTRS.WALLPAPER_MODE), 'gradient');
+  assert.equal(html.getAttribute(HTML_ATTRS.GRADIENT_ID), 'grad-aurora');
+  assert.equal(html.getAttribute(HTML_ATTRS.ACCENT), 'indigo');
+  assert.equal(html.getAttribute(HTML_ATTRS.SINGLE_ROW), 'on');
+  assert.equal(env.footer.getAttribute(FOOTER_ATTRS.ACTIVE), '1');
+  assert.ok(env.doc.getElementById(DOM_IDS.BG));
+
+  // Restore to 'on'
+  api.applyPrefs({ liquidGlass: true });
+  assert.equal(html.getAttribute(HTML_ATTRS.GLASS), 'on');
+  assert.equal(html.getAttribute(HTML_ATTRS.GRADIENT_ID), 'grad-aurora');
+  assert.equal(html.getAttribute(HTML_ATTRS.ACCENT), 'indigo');
+  assert.equal(html.getAttribute(HTML_ATTRS.SINGLE_ROW), 'on');
+
+  // Teardown removes HTML_ATTRS.GLASS
+  api.teardown();
+  assert.equal(html.getAttribute(HTML_ATTRS.GLASS), null);
+});
+
+test('dynamic gradient motion enforces zero-overhead OFF, visibility auto-pause, breathe tokens, and strict gating', () => {
+  const env = createMockDom({ width: 540, dark: false });
+  const html = env.doc.documentElement;
+  const sampleDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+  const assertDynamicCleared = (stage) => {
+    assert.equal(html.getAttribute(HTML_ATTRS.BG_MOTION), null, `${stage}: BG_MOTION should be absent`);
+    assert.equal(html.getAttribute(HTML_ATTRS.BG_SPEED), null, `${stage}: BG_SPEED should be absent`);
+    assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), null, `${stage}: BG_PAUSED should be absent`);
+    assert.equal(env.getVisibilityListenerCount(), 0, `${stage}: visibilitychange listeners should be 0`);
+  };
+
+  // Default gradientMotion='off': zero attrs and zero visibilitychange listeners
+  const api = installRuntime({
+    doc: env.doc,
+    win: env.win,
+    initialCss: '/* test-css */',
+    initialPrefs: { gradient: 'grad-aurora', motion: 'reduced' },
+  });
+  assertDynamicCleared('default gradientMotion=off');
+
+  // Enable flow + medium -> attrs set and exactly 1 visibilitychange listener attached
+  api.applyPrefs({ gradientMotion: 'flow', gradientMotionSpeed: 'medium' });
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_MOTION), 'flow');
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_SPEED), 'medium');
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), null);
+  assert.equal(env.getVisibilityListenerCount(), 1);
+
+  // Background visibility auto-pause & resume
+  env.doc.hidden = true;
+  env.doc.visibilityState = 'hidden';
+  env.dispatchVisibilityChange();
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), '1');
+
+  env.doc.hidden = false;
+  env.doc.visibilityState = 'visible';
+  env.dispatchVisibilityChange();
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), null);
+
+  // Enable breathe -> BG_MOTION='breathe' and both alt CSS vars populated
+  api.applyPrefs({ gradientMotion: 'breathe', gradientMotionSpeed: 'slow' });
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_MOTION), 'breathe');
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_SPEED), 'slow');
+  assert.equal(env.getVisibilityListenerCount(), 1);
+  const altLight = html.style.getPropertyValue('--ag-grad-bg-alt-light');
+  const altDark = html.style.getPropertyValue('--ag-grad-bg-alt-dark');
+  assert.ok(altLight.includes('gradient('), 'expected --ag-grad-bg-alt-light token');
+  assert.ok(altDark.includes('gradient('), 'expected --ag-grad-bg-alt-dark token');
+  assert.notEqual(altLight, html.style.getPropertyValue('--ag-grad-bg-light'));
+  assert.notEqual(altDark, html.style.getPropertyValue('--ag-grad-bg-dark'));
+
+  // Gate 1: motion='off' removes all 3 BG_* attrs and detaches listener
+  env.setDocumentHidden(true);
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), '1');
+  api.applyPrefs({ motion: 'off' });
+  assertDynamicCleared('motion=off');
+
+  env.setDocumentHidden(false);
+  api.applyPrefs({ motion: 'full', gradientMotion: 'breathe', gradientMotionSpeed: 'medium' });
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_MOTION), 'breathe');
+  assert.equal(env.getVisibilityListenerCount(), 1);
+
+  // Gate 2: switching to custom-image clears all 3 BG_* attrs and detaches listener
+  api.setWallpaper({ hasCustom: true, dataUrl: sampleDataUrl });
+  env.setDocumentHidden(true);
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), '1');
+  api.applyPrefs({ gradient: 'custom-image' });
+  assertDynamicCleared('gradient=custom-image');
+
+  env.setDocumentHidden(false);
+  api.applyPrefs({ gradient: 'grad-aurora' });
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_MOTION), 'breathe');
+  assert.equal(env.getVisibilityListenerCount(), 1);
+
+  // Gate 3: switching to none clears all 3 BG_* attrs and detaches listener
+  env.setDocumentHidden(true);
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), '1');
+  api.applyPrefs({ gradient: 'none' });
+  assertDynamicCleared('gradient=none');
+
+  env.setDocumentHidden(false);
+  api.applyPrefs({ gradient: 'grad-aurora' });
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_MOTION), 'breathe');
+  assert.equal(env.getVisibilityListenerCount(), 1);
+
+  // Gate 4: switching back to gradientMotion='off' clears all 3 BG_* attrs and detaches listener
+  env.setDocumentHidden(true);
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), '1');
+  api.applyPrefs({ gradientMotion: 'off' });
+  assertDynamicCleared('gradientMotion=off');
+
+  env.setDocumentHidden(false);
+  api.applyPrefs({ gradientMotion: 'flow', gradientMotionSpeed: 'fast' });
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_MOTION), 'flow');
+  assert.equal(env.getVisibilityListenerCount(), 1);
+
+  // Gate 5: teardown() clears all 3 BG_* attrs and detaches listener
+  env.setDocumentHidden(true);
+  assert.equal(html.getAttribute(HTML_ATTRS.BG_PAUSED), '1');
+  api.teardown();
+  assertDynamicCleared('teardown()');
 });
 
 test('runtime safely yields when AGY Studio is present and can take over when coexistYieldToStudio=false', () => {

@@ -125,6 +125,52 @@ export function createAppearanceController({ doc, win } = {}) {
   let pendingImgEl = null;
   let pendingImgHandler = null;
   let activeWallpaperKey = '';
+  let visibilityBound = false;
+
+  function syncPausedAttr(html) {
+    if (!html) return;
+    const isHidden = Boolean(d?.hidden || d?.visibilityState === 'hidden');
+    if (isHidden) {
+      html.setAttribute?.(HTML_ATTRS.BG_PAUSED, '1');
+    } else {
+      html.removeAttribute?.(HTML_ATTRS.BG_PAUSED);
+    }
+  }
+
+  function handleVisibilityChange() {
+    syncPausedAttr(d?.documentElement || null);
+  }
+
+  function syncDynamicVisibilityListener(html, active) {
+    if (!active) {
+      if (visibilityBound && typeof d?.removeEventListener === 'function') {
+        try {
+          d.removeEventListener('visibilitychange', handleVisibilityChange);
+        } catch {
+          // Ignore teardown errors on mock/detached documents.
+        }
+      }
+      visibilityBound = false;
+      html?.removeAttribute?.(HTML_ATTRS.BG_PAUSED);
+      return;
+    }
+
+    if (!visibilityBound && typeof d?.addEventListener === 'function') {
+      try {
+        d.addEventListener('visibilitychange', handleVisibilityChange);
+        visibilityBound = true;
+      } catch {
+        // Ignore on minimal mock documents.
+      }
+    }
+    syncPausedAttr(html);
+  }
+
+  function clearDynamicMotionAttrs(html) {
+    syncDynamicVisibilityListener(html, false);
+    html?.removeAttribute?.(HTML_ATTRS.BG_MOTION);
+    html?.removeAttribute?.(HTML_ATTRS.BG_SPEED);
+  }
 
   function detachPendingImgListener() {
     if (pendingImgEl && pendingImgHandler) {
@@ -238,6 +284,7 @@ export function createAppearanceController({ doc, win } = {}) {
 
   function clearBackdropLayer(html) {
     activeWallpaperKey = '';
+    clearDynamicMotionAttrs(html);
     if (html) {
       clearGradientVars(html);
       html.style?.removeProperty?.(WP_BLUR_VAR);
@@ -251,6 +298,7 @@ export function createAppearanceController({ doc, win } = {}) {
   function clear() {
     activeWallpaperKey = '';
     const html = d?.documentElement || null;
+    clearDynamicMotionAttrs(html);
     if (html) {
       for (let i = 0; i < HTML_ATTR_VALUES.length; i += 1) {
         html.removeAttribute?.(HTML_ATTR_VALUES[i]);
@@ -284,6 +332,7 @@ export function createAppearanceController({ doc, win } = {}) {
     html.setAttribute(HTML_ATTRS.PLATFORM, normalizedPlatform);
     html.setAttribute(HTML_ATTRS.ACCENT, prefs.accent);
     html.setAttribute(HTML_ATTRS.RADIUS, prefs.radius);
+    html.setAttribute(HTML_ATTRS.GLASS, prefs.liquidGlass !== false ? 'on' : 'off');
     html.setAttribute(HTML_ATTRS.MOTION, prefs.motion);
     html.setAttribute(HTML_ATTRS.SINGLE_ROW, prefs.singleRowComposer ? 'on' : 'off');
     html.setAttribute(HTML_ATTRS.CJK_SCALE, prefs.cjkFontScale);
@@ -294,8 +343,11 @@ export function createAppearanceController({ doc, win } = {}) {
     }
 
     if (isCustomWallpaperId(prefs.gradient) && isValidWallpaperDataUrl(customWallpaperDataUrl)) {
+      clearDynamicMotionAttrs(html);
       html.style?.removeProperty?.('--ag-grad-bg-light');
       html.style?.removeProperty?.('--ag-grad-bg-dark');
+      html.style?.removeProperty?.('--ag-grad-bg-alt-light');
+      html.style?.removeProperty?.('--ag-grad-bg-alt-dark');
       html.style?.setProperty?.(WP_BLUR_VAR, `${prefs.blur}px`);
       html.setAttribute(HTML_ATTRS.WALLPAPER, 'on');
       html.setAttribute(HTML_ATTRS.WALLPAPER_MODE, 'custom');
@@ -319,6 +371,18 @@ export function createAppearanceController({ doc, win } = {}) {
         html.setAttribute(HTML_ATTRS.WALLPAPER, 'on');
         html.setAttribute(HTML_ATTRS.WALLPAPER_MODE, 'gradient');
         html.setAttribute(HTML_ATTRS.GRADIENT_ID, prefs.gradient);
+        const effectiveBgMotion =
+          prefs.motion !== 'off' &&
+          (prefs.gradientMotion === 'flow' || prefs.gradientMotion === 'breathe')
+            ? prefs.gradientMotion
+            : 'off';
+        if (effectiveBgMotion !== 'off') {
+          html.setAttribute(HTML_ATTRS.BG_MOTION, effectiveBgMotion);
+          html.setAttribute(HTML_ATTRS.BG_SPEED, prefs.gradientMotionSpeed);
+          syncDynamicVisibilityListener(html, true);
+        } else {
+          clearDynamicMotionAttrs(html);
+        }
         const nodes = ensureBg(d);
         setBackdropImageSrc(nodes?.img, '');
       } else {

@@ -5,7 +5,7 @@
 
 export const PLUGIN_NAME = 'agy-gradient';
 export const PLUGIN_DISPLAY_NAME = 'AGY Gradient';
-export const PLUGIN_VERSION = '0.2.0';
+export const PLUGIN_VERSION = '0.3.0';
 
 export const DOM_IDS = Object.freeze({
   STYLE: 'agy-gradient-style',
@@ -24,7 +24,11 @@ export const HTML_ATTRS = Object.freeze({
   GRADIENT_ID: 'data-ag-grad-id',
   ACCENT: 'data-ag-grad-accent',
   RADIUS: 'data-ag-grad-radius',
+  GLASS: 'data-ag-grad-glass',
   MOTION: 'data-ag-grad-motion',
+  BG_MOTION: 'data-ag-grad-bg-motion',
+  BG_SPEED: 'data-ag-grad-bg-speed',
+  BG_PAUSED: 'data-ag-grad-bg-paused',
   SINGLE_ROW: 'data-ag-grad-single-row',
   CJK_SCALE: 'data-ag-grad-cjk-scale',
 });

@@ -32,6 +32,18 @@ export const MOTION_CATALOG = Object.freeze([
   Object.freeze({ id: 'off', zh: '关闭', en: 'Off' }),
 ]);
 
+export const GRADIENT_MOTION_CATALOG = Object.freeze([
+  Object.freeze({ id: 'off', zh: '关闭', en: 'Off' }),
+  Object.freeze({ id: 'flow', zh: '极光流光', en: 'Aurora Flow' }),
+  Object.freeze({ id: 'breathe', zh: '柔彩呼吸', en: 'Soft Breathe' }),
+]);
+
+export const GRADIENT_MOTION_SPEED_CATALOG = Object.freeze([
+  Object.freeze({ id: 'slow', zh: '舒缓', en: 'Slow' }),
+  Object.freeze({ id: 'medium', zh: '适中', en: 'Medium' }),
+  Object.freeze({ id: 'fast', zh: '灵动', en: 'Brisk' }),
+]);
+
 export const CJK_SCALE_CATALOG = Object.freeze([
   Object.freeze({ id: '94.5', zh: '94.5%', en: '94.5%' }),
   Object.freeze({ id: '95', zh: '95%（推荐）', en: '95% (Balanced)' }),
@@ -42,6 +54,8 @@ const GRADIENT_ID_SET = new Set(GRADIENT_IDS);
 const ACCENT_ID_SET = new Set(ACCENT_CATALOG.map((a) => a.id));
 const RADIUS_ID_SET = new Set(RADIUS_CATALOG.map((r) => r.id));
 const MOTION_ID_SET = new Set(MOTION_CATALOG.map((m) => m.id));
+const GRADIENT_MOTION_ID_SET = new Set(GRADIENT_MOTION_CATALOG.map((m) => m.id));
+const GRADIENT_MOTION_SPEED_ID_SET = new Set(GRADIENT_MOTION_SPEED_CATALOG.map((s) => s.id));
 const CJK_SCALE_SET = new Set(CJK_SCALE_CATALOG.map((c) => c.id));
 
 export const MAX_CUSTOM_WALLPAPER_BYTES = 8 * 1024 * 1024;
@@ -58,8 +72,11 @@ export const DEFAULT_PREFS = Object.freeze({
   dim: 30,
   accent: 'default',
   radius: 'rounded',
+  liquidGlass: true,
   singleRowComposer: true,
   motion: 'reduced',
+  gradientMotion: 'off',
+  gradientMotionSpeed: 'slow',
   cjkFontScale: '95',
   coexistYieldToStudio: true,
   updatedAt: 0,
@@ -106,12 +123,21 @@ export function sanitizePrefs(raw, base = DEFAULT_PREFS) {
     radius: typeof src.radius === 'string' && RADIUS_ID_SET.has(src.radius)
       ? src.radius
       : fb.radius,
+    liquidGlass: typeof src.liquidGlass === 'boolean'
+      ? src.liquidGlass
+      : Boolean(fb.liquidGlass),
     singleRowComposer: typeof src.singleRowComposer === 'boolean'
       ? src.singleRowComposer
       : Boolean(fb.singleRowComposer),
     motion: typeof src.motion === 'string' && MOTION_ID_SET.has(src.motion)
       ? src.motion
       : fb.motion,
+    gradientMotion: typeof src.gradientMotion === 'string' && GRADIENT_MOTION_ID_SET.has(src.gradientMotion)
+      ? src.gradientMotion
+      : fb.gradientMotion,
+    gradientMotionSpeed: typeof src.gradientMotionSpeed === 'string' && GRADIENT_MOTION_SPEED_ID_SET.has(src.gradientMotionSpeed)
+      ? src.gradientMotionSpeed
+      : fb.gradientMotionSpeed,
     cjkFontScale: typeof src.cjkFontScale === 'string' && CJK_SCALE_SET.has(src.cjkFontScale)
       ? src.cjkFontScale
       : fb.cjkFontScale,

@@ -13,6 +13,7 @@ import {
   SAVED_GRADIENT_PREFIX,
   SOLID_GRADIENT_ID,
   buildGradientLayersCss,
+  isActiveGradientId,
   normalizeHexColor,
   sanitizeCustomGradient,
   sanitizeSavedGradients,
@@ -22,8 +23,9 @@ import {
   ALLOWED_WALLPAPER_MIMES,
   CJK_SCALE_CATALOG,
   DEFAULT_PREFS,
+  GRADIENT_MOTION_CATALOG,
+  GRADIENT_MOTION_SPEED_CATALOG,
   MAX_CUSTOM_WALLPAPER_BYTES,
-  MOTION_CATALOG,
   RADIUS_CATALOG,
   sanitizePrefs,
 } from '../shared/prefs.mjs';
@@ -103,11 +105,17 @@ const SETTINGS_CARD_I18N = Object.freeze({
     blurLabel: '背景模糊',
     opacityLabel: '背景透明度',
     scrimLabel: '可读性遮罩',
+    dynamicGradientLabel: '动态渐变',
+    dynamicGradientSub: '开启后可调控动效；关闭保持纯静态零开销，切后台自动暂停',
+    dynamicModeLabel: '动效模式',
+    dynamicSpeedLabel: '变化节奏',
+    dynamicPausedNote: '界面动效已关闭，动态渐变已自动暂停',
     accentLabel: '强调色',
     radiusLabel: '圆角风格',
     singleRowLabel: '单行融合输入栏',
     singleRowSub: '将底部操作栏与输入框融合为紧凑单行胶囊',
-    motionLabel: '动效',
+    liquidGlassLabel: '液态玻璃',
+    liquidGlassDesc: '关闭后切为极简通透扁平风格，保留渐变、强调色与布局增强',
     cjkScaleLabel: '中文字体微调',
     errInvalidType: '仅支持 PNG、JPG 或 WebP 格式图片',
     errTooLarge: '图片大小不能超过 8 MB',
@@ -149,11 +157,17 @@ const SETTINGS_CARD_I18N = Object.freeze({
     blurLabel: 'Blur',
     opacityLabel: 'Backdrop Opacity',
     scrimLabel: 'Readability Scrim',
+    dynamicGradientLabel: 'Dynamic Gradient',
+    dynamicGradientSub: 'Off stays static with zero overhead; pauses in background',
+    dynamicModeLabel: 'Effect Mode',
+    dynamicSpeedLabel: 'Pace',
+    dynamicPausedNote: 'Interface motion is Off — dynamic gradient paused',
     accentLabel: 'Accent',
     radiusLabel: 'Corner Radius',
     singleRowLabel: 'Single-Row Composer',
     singleRowSub: 'Fuse composer actions into one compact glass row',
-    motionLabel: 'Motion',
+    liquidGlassLabel: 'Liquid Glass',
+    liquidGlassDesc: 'Turn off for a clean flat translucent style while keeping gradients and accents',
     cjkScaleLabel: 'CJK Scale',
     errInvalidType: 'Only PNG, JPG, or WebP images are supported',
     errTooLarge: 'Image must be 8 MB or smaller',
@@ -266,6 +280,7 @@ export function createSettingsCardController({
   let saveFeedbackActive = false;
   let saveFeedbackTimer = null;
   let errorKey = '';
+  let scLastDynamicMode = 'flow';
 
   let sectionEl = null;
   let ui = null;
@@ -441,6 +456,7 @@ export function createSettingsCardController({
     resetBtn.setAttribute('data-ag-action', 'reset');
     resetBtn.addEventListener?.('click', () => {
       setError('');
+      scLastDynamicMode = 'flow';
       if (typeof onReset === 'function') onReset();
     });
 
@@ -861,6 +877,90 @@ export function createSettingsCardController({
     slidersRow.appendChild(slidersWrap);
     card.appendChild(slidersRow);
 
+    // Row 2b: Dynamic Gradient (independent progressive disclosure; hidden when disabled or non-gradient)
+    const dynamicRow = scCreateEl(d, 'div', 'ag-grad-set-row is-stack');
+    dynamicRow.setAttribute('data-ag-section', 'dynamic-gradient');
+    const dynamicHead = scCreateEl(d, 'div', 'ag-grad-set-row-head');
+    const dynamicMeta = scCreateEl(d, 'div', 'ag-grad-set-meta');
+    const dynamicLabel = scCreateEl(d, 'span', 'ag-grad-set-label');
+    const dynamicSubText = scCreateEl(d, 'span', 'ag-grad-set-desc');
+    dynamicMeta.appendChild(dynamicLabel);
+    dynamicMeta.appendChild(dynamicSubText);
+
+    const dynamicSwitch = createSwitch('gradientMotion', () => {
+      const isDynamicOn =
+        currentPrefs.gradientMotion === 'flow' || currentPrefs.gradientMotion === 'breathe';
+      if (isDynamicOn) {
+        emitPatch({ gradientMotion: 'off' });
+        return;
+      }
+      const patch = { gradientMotion: scLastDynamicMode };
+      if (currentPrefs.motion === 'off') {
+        patch.motion = 'reduced';
+      }
+      emitPatch(patch);
+    });
+    dynamicSwitch.setAttribute(OWN_ATTR, '1');
+
+    dynamicHead.appendChild(dynamicMeta);
+    dynamicHead.appendChild(dynamicSwitch);
+    dynamicRow.appendChild(dynamicHead);
+
+    const dynamicSub = scCreateEl(d, 'div', 'ag-grad-set-dynamic-sub');
+    scSetHidden(dynamicSub, true);
+
+    const dynamicModeRow = scCreateEl(d, 'div', 'ag-grad-set-dynamic-row');
+    const dynamicModeLabel = scCreateEl(d, 'span', 'ag-grad-set-slider-label');
+    const dynamicModeSeg = scCreateEl(d, 'div', 'ag-grad-set-seg');
+    dynamicModeSeg.setAttribute('role', 'group');
+    const dynamicModeBtns = new Map();
+    for (let i = 0; i < GRADIENT_MOTION_CATALOG.length; i += 1) {
+      const item = GRADIENT_MOTION_CATALOG[i];
+      if (item.id === 'off') continue;
+      const btn = scCreateEl(d, 'button', 'ag-grad-set-seg-btn');
+      btn.setAttribute('type', 'button');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('data-ag-gradient-motion', item.id);
+      btn.addEventListener?.('click', () => {
+        scLastDynamicMode = item.id;
+        emitPatch({ gradientMotion: item.id });
+      });
+      dynamicModeSeg.appendChild(btn);
+      dynamicModeBtns.set(item.id, btn);
+    }
+    dynamicModeRow.appendChild(dynamicModeLabel);
+    dynamicModeRow.appendChild(dynamicModeSeg);
+    dynamicSub.appendChild(dynamicModeRow);
+
+    const dynamicSpeedRow = scCreateEl(d, 'div', 'ag-grad-set-dynamic-row');
+    const dynamicSpeedLabel = scCreateEl(d, 'span', 'ag-grad-set-slider-label');
+    const dynamicSpeedSeg = scCreateEl(d, 'div', 'ag-grad-set-seg');
+    dynamicSpeedSeg.setAttribute('role', 'group');
+    const dynamicSpeedBtns = new Map();
+    for (let i = 0; i < GRADIENT_MOTION_SPEED_CATALOG.length; i += 1) {
+      const item = GRADIENT_MOTION_SPEED_CATALOG[i];
+      const btn = scCreateEl(d, 'button', 'ag-grad-set-seg-btn');
+      btn.setAttribute('type', 'button');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('data-ag-gradient-motion-speed', item.id);
+      btn.addEventListener?.('click', () => {
+        emitPatch({ gradientMotionSpeed: item.id });
+      });
+      dynamicSpeedSeg.appendChild(btn);
+      dynamicSpeedBtns.set(item.id, btn);
+    }
+    dynamicSpeedRow.appendChild(dynamicSpeedLabel);
+    dynamicSpeedRow.appendChild(dynamicSpeedSeg);
+    dynamicSub.appendChild(dynamicSpeedRow);
+
+    const dynamicPausedNote = scCreateEl(d, 'p', 'ag-grad-set-dynamic-note');
+    dynamicPausedNote.setAttribute('role', 'status');
+    scSetHidden(dynamicPausedNote, true);
+    dynamicSub.appendChild(dynamicPausedNote);
+
+    dynamicRow.appendChild(dynamicSub);
+    card.appendChild(dynamicRow);
+
     // Row 3: Accent Swatches
     const accentRow = scCreateEl(d, 'div', 'ag-grad-set-row');
     const accentMeta = scCreateEl(d, 'div', 'ag-grad-set-meta');
@@ -924,29 +1024,20 @@ export function createSettingsCardController({
     singleRowRow.appendChild(singleRowSwitch);
     card.appendChild(singleRowRow);
 
-    // Row 6: Motion
-    const motionRow = scCreateEl(d, 'div', 'ag-grad-set-row');
-    const motionMeta = scCreateEl(d, 'div', 'ag-grad-set-meta');
-    const motionLabel = scCreateEl(d, 'span', 'ag-grad-set-label');
-    motionMeta.appendChild(motionLabel);
-    const motionSeg = scCreateEl(d, 'div', 'ag-grad-set-seg');
-    motionSeg.setAttribute('role', 'group');
-    const motionBtns = new Map();
-    for (let i = 0; i < MOTION_CATALOG.length; i += 1) {
-      const item = MOTION_CATALOG[i];
-      const btn = scCreateEl(d, 'button', 'ag-grad-set-seg-btn');
-      btn.setAttribute('type', 'button');
-      btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('data-ag-motion', item.id);
-      btn.addEventListener?.('click', () => {
-        emitPatch({ motion: item.id });
-      });
-      motionSeg.appendChild(btn);
-      motionBtns.set(item.id, btn);
-    }
-    motionRow.appendChild(motionMeta);
-    motionRow.appendChild(motionSeg);
-    card.appendChild(motionRow);
+    // Row 6: Liquid Glass
+    const glassRow = scCreateEl(d, 'div', 'ag-grad-set-row');
+    const glassMeta = scCreateEl(d, 'div', 'ag-grad-set-meta');
+    const glassLabel = scCreateEl(d, 'span', 'ag-grad-set-label');
+    const glassDesc = scCreateEl(d, 'span', 'ag-grad-set-desc');
+    glassMeta.appendChild(glassLabel);
+    glassMeta.appendChild(glassDesc);
+    const glassSwitch = createSwitch('liquidGlass', () => {
+      emitPatch({ liquidGlass: !currentPrefs.liquidGlass });
+    });
+    glassSwitch.setAttribute(OWN_ATTR, '1');
+    glassRow.appendChild(glassMeta);
+    glassRow.appendChild(glassSwitch);
+    card.appendChild(glassRow);
 
     // Row 7: CJK Scale
     const cjkRow = scCreateEl(d, 'div', 'ag-grad-set-row');
@@ -1021,6 +1112,18 @@ export function createSettingsCardController({
       slidersRow,
       opacitySlider,
       scrimSlider,
+      dynamicRow,
+      dynamicLabel,
+      dynamicSubText,
+      dynamicSwitch,
+      dynamicSub,
+      dynamicModeLabel,
+      dynamicModeSeg,
+      dynamicModeBtns,
+      dynamicSpeedLabel,
+      dynamicSpeedSeg,
+      dynamicSpeedBtns,
+      dynamicPausedNote,
       accentRow,
       accentLabel,
       accentBtns,
@@ -1031,9 +1134,10 @@ export function createSettingsCardController({
       singleRowLabel,
       singleRowSub,
       singleRowSwitch,
-      motionRow,
-      motionLabel,
-      motionBtns,
+      glassRow,
+      glassLabel,
+      glassDesc,
+      glassSwitch,
       cjkRow,
       cjkLabel,
       cjkBtns,
@@ -1148,7 +1252,7 @@ export function createSettingsCardController({
     scSetHidden(ui.accentRow, !isEnabled);
     scSetHidden(ui.radiusRow, !isEnabled);
     scSetHidden(ui.singleRowRow, !isEnabled);
-    scSetHidden(ui.motionRow, !isEnabled);
+    scSetHidden(ui.glassRow, !isEnabled);
     scSetHidden(ui.cjkRow, !isEnabled);
     applyPausedFallbackStyles(!isEnabled);
 
@@ -1361,6 +1465,49 @@ export function createSettingsCardController({
     ui.scrimSlider.label.textContent = t('scrimLabel');
     syncRangeInput(ui.scrimSlider, prefs.dim, '%');
 
+    // Dynamic Gradient (independent progressive disclosure; hidden when disabled or non-gradient)
+    const hasActiveGradient = isActiveGradientId(prefs.gradient, savedList);
+    if (prefs.gradientMotion === 'flow' || prefs.gradientMotion === 'breathe') {
+      scLastDynamicMode = prefs.gradientMotion;
+    }
+    const isDynamicOn = prefs.gradientMotion === 'flow' || prefs.gradientMotion === 'breathe';
+    scSetHidden(ui.dynamicRow, !isEnabled || !hasActiveGradient);
+    ui.dynamicLabel.textContent = t('dynamicGradientLabel');
+    ui.dynamicSubText.textContent = t('dynamicGradientSub');
+    ui.dynamicSwitch.setAttribute('aria-label', t('dynamicGradientLabel'));
+    ui.dynamicSwitch.setAttribute('aria-checked', isDynamicOn ? 'true' : 'false');
+    scSetClass(ui.dynamicSwitch, 'is-on', isDynamicOn);
+    scSetClass(ui.dynamicSwitch, 'is-active', isDynamicOn);
+
+    scSetHidden(ui.dynamicSub, !isDynamicOn);
+    ui.dynamicModeLabel.textContent = t('dynamicModeLabel');
+    ui.dynamicModeSeg.setAttribute('aria-label', t('dynamicModeLabel'));
+    for (let i = 0; i < GRADIENT_MOTION_CATALOG.length; i += 1) {
+      const item = GRADIENT_MOTION_CATALOG[i];
+      if (item.id === 'off') continue;
+      const btn = ui.dynamicModeBtns.get(item.id);
+      if (!btn) continue;
+      btn.textContent = currentLang === 'zh' ? item.zh : item.en;
+      const isSel = prefs.gradientMotion === item.id;
+      scSetClass(btn, 'is-active', isSel);
+      btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+    }
+
+    ui.dynamicSpeedLabel.textContent = t('dynamicSpeedLabel');
+    ui.dynamicSpeedSeg.setAttribute('aria-label', t('dynamicSpeedLabel'));
+    for (let i = 0; i < GRADIENT_MOTION_SPEED_CATALOG.length; i += 1) {
+      const item = GRADIENT_MOTION_SPEED_CATALOG[i];
+      const btn = ui.dynamicSpeedBtns.get(item.id);
+      if (!btn) continue;
+      btn.textContent = currentLang === 'zh' ? item.zh : item.en;
+      const isSel = prefs.gradientMotionSpeed === item.id;
+      scSetClass(btn, 'is-active', isSel);
+      btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+    }
+
+    ui.dynamicPausedNote.textContent = t('dynamicPausedNote');
+    scSetHidden(ui.dynamicPausedNote, !(isDynamicOn && prefs.motion === 'off'));
+
     // Accent Swatches
     ui.accentLabel.textContent = t('accentLabel');
     for (let i = 0; i < ACCENT_CATALOG.length; i += 1) {
@@ -1395,17 +1542,14 @@ export function createSettingsCardController({
     ui.singleRowSwitch.setAttribute('aria-checked', prefs.singleRowComposer ? 'true' : 'false');
     scSetClass(ui.singleRowSwitch, 'is-active', Boolean(prefs.singleRowComposer));
 
-    // Motion
-    ui.motionLabel.textContent = t('motionLabel');
-    for (let i = 0; i < MOTION_CATALOG.length; i += 1) {
-      const item = MOTION_CATALOG[i];
-      const btn = ui.motionBtns.get(item.id);
-      if (!btn) continue;
-      btn.textContent = currentLang === 'zh' ? item.zh : item.en;
-      const isSel = prefs.motion === item.id;
-      scSetClass(btn, 'is-active', isSel);
-      btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
-    }
+    // Liquid Glass
+    const isGlassOn = Boolean(prefs.liquidGlass);
+    ui.glassLabel.textContent = t('liquidGlassLabel');
+    ui.glassDesc.textContent = t('liquidGlassDesc');
+    ui.glassSwitch.setAttribute('aria-label', t('liquidGlassLabel'));
+    ui.glassSwitch.setAttribute('aria-checked', isGlassOn ? 'true' : 'false');
+    scSetClass(ui.glassSwitch, 'is-on', isGlassOn);
+    scSetClass(ui.glassSwitch, 'is-active', isGlassOn);
 
     // CJK Scale
     ui.cjkLabel.textContent = t('cjkScaleLabel');

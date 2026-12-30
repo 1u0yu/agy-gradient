@@ -12,6 +12,8 @@ import { CUSTOM_WALLPAPER_ID, GRADIENT_CATALOG } from '../shared/gradients.mjs';
 import {
   ACCENT_CATALOG,
   CJK_SCALE_CATALOG,
+  GRADIENT_MOTION_CATALOG,
+  GRADIENT_MOTION_SPEED_CATALOG,
   MOTION_CATALOG,
   RADIUS_CATALOG,
 } from '../shared/prefs.mjs';
@@ -230,6 +232,8 @@ export async function createSidecarServer({
     accents: ACCENT_CATALOG,
     radii: RADIUS_CATALOG,
     motions: MOTION_CATALOG,
+    gradientMotions: GRADIENT_MOTION_CATALOG,
+    gradientMotionSpeeds: GRADIENT_MOTION_SPEED_CATALOG,
     cjkScales: CJK_SCALE_CATALOG,
   });
 
