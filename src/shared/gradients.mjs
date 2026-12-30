@@ -520,7 +520,7 @@ export function buildGradientGlassVars(spec, { dark = false } = {}) {
   const lensB = liftLight(mixRgb(cEnd, WHITE_RGB, 0.93), 242);
 
   return {
-    '--ag-grad-sidebar-sticky-light': rgbaCss(stickyLight, 0.80),
+    '--ag-grad-sidebar-sticky-light': rgbaCss(stickyLight, 0.94),
     '--ag-grad-glass-bg-light': `linear-gradient(135deg, ${rgbaCss(softA, 0.78)} 0%, rgba(255, 255, 255, 0.74) 50%, ${rgbaCss(softB, 0.76)} 100%)`,
     '--ag-grad-glass-panel-light': `linear-gradient(135deg, ${rgbaCss(panelA, 0.84)} 0%, rgba(255, 255, 255, 0.82) 50%, ${rgbaCss(panelB, 0.84)} 100%)`,
     '--ag-grad-glass-bubble-light': `linear-gradient(135deg, ${rgbaCss(softA, 0.44)} 0%, rgba(255, 255, 255, 0.30) 50%, ${rgbaCss(softB, 0.40)} 100%)`,

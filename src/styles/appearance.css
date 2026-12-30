@@ -227,11 +227,14 @@ html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body,
 html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body[data-agy-theme],
 html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] body[data-agy-theme].dark {
   --background: var(--ag-wp-bg);
+  --color-background: var(--ag-wp-bg);
   --content: var(--ag-wp-bg);
   --sidebar: var(--ag-wp-sidebar);
+  --color-sidebar: var(--ag-wp-sidebar);
   --shell: var(--ag-wp-sidebar);
   --vscode-sideBar-background: var(--ag-wp-sidebar);
   --sidebar-secondary: var(--ag-wp-sidebar-secondary);
+  --color-sidebar-secondary: var(--ag-wp-sidebar-secondary);
   --card: var(--ag-wp-card);
   --color-card: var(--ag-wp-card);
   --glass: var(--ag-wp-card);

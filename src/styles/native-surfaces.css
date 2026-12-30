@@ -1043,15 +1043,176 @@ html[data-ag-grad-active="on"] .agy-card input[type="range"]::-webkit-slider-thu
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 
-/* Native Plugins Page Cards */
-html[data-ag-grad-active="on"] :is([data-testid="plugins-page"], [data-testid="extensions-list"]) :is(.agy-card, [data-testid^="plugin-card"]) {
-  border-radius: var(--ag-radius-xl, 12px);
-  transition: box-shadow var(--ag-motion-base), border-color var(--ag-motion-fast);
+/* Native Automations & Plugins Pages (Prism Liquid Glass Surface Parity) */
+/* Avoid double-translucent alpha on full-page views hosted inside [data-main-content-body] */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [data-main-content-body] [data-testid="sidecars-view"],
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [data-main-content-body] > div > div > div.bg-background {
+  background-color: transparent;
 }
 
-html[data-ag-grad-active="on"] :is([data-testid="plugins-page"], [data-testid="extensions-list"]) :is(.agy-card, [data-testid^="plugin-card"]):hover {
-  --ag-card-shadow: var(--ag-glass-rim), var(--ag-shadow-md);
+/* Sticky header on Plugins Marketplace / Installed page */
+html[data-ag-grad-active="on"][data-ag-grad-wallpaper="on"] [data-main-content-body] div.sticky.top-0.bg-background {
+  background-color: var(--ag-wp-sidebar-sticky);
+  background-image: var(--ag-glass-panel);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Plugins Tabs ("插件市场" / "已安装") — Recessed Prism Trough + Active Convex Lens */
+html[data-ag-grad-active="on"] nav[data-testid="plugins-tabs"] {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+  padding: 2px;
+  gap: 2px;
+}
+
+html[data-ag-grad-active="on"] nav[data-testid="plugins-tabs"] > :is(a, button) {
+  border-radius: 999px;
+  padding-inline: 11px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] nav[data-testid="plugins-tabs"] > :is(a, button):not(.active):not([aria-current="page"]):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-rim);
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] nav[data-testid="plugins-tabs"] > :is(a, button):is(.active, [aria-current="page"]) {
+  background-color: transparent;
+  background-image: var(--ag-glass-lens-bg);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* Plugins Search Field & Filter Button */
+html[data-ag-grad-active="on"] [data-main-content-body] .agy-field {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-trough-bg);
+  box-shadow: var(--ag-glass-trough-rim);
+  transition: box-shadow var(--ag-motion-fast), border-color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-main-content-body] .agy-field:focus-within {
+  border-color: var(--ag-accent-border);
+  box-shadow: var(--ag-glass-trough-rim), 0 0 0 2px var(--ag-accent-soft), 0 0 0 1px var(--ag-accent-border);
+}
+
+html[data-ag-grad-active="on"] button[data-testid="marketplace-filter-button"] {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-pill-shadow);
+  color: var(--foreground);
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] button[data-testid="marketplace-filter-button"]:not(:disabled):is(:hover, :focus-visible, [aria-expanded="true"], [data-popup-open]) {
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+}
+
+/* Plugins Featured Spotlight Card & Grid Cards */
+html[data-ag-grad-active="on"] .agy-spotlight-card {
+  border-radius: var(--ag-radius-2xl, 16px);
+  border-color: var(--card-border);
+  background-color: var(--ag-wp-card, var(--card));
+  background-image: var(--ag-glass-panel);
+  box-shadow: var(--ag-glass-rim), var(--ag-glass-shadow);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="plugins-page"], [data-testid="extensions-list"], [data-main-content-body]) :is([data-testid="customization-card"], [data-testid^="plugin-card"]) {
+  border-radius: var(--ag-radius-xl, 12px);
+  background-color: var(--ag-wp-card, var(--card));
+  background-image: var(--ag-glass-panel);
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), border-color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="plugins-page"], [data-testid="extensions-list"], [data-main-content-body]) :is([data-testid="customization-card"], [data-testid^="plugin-card"]):hover {
+  background-image: var(--ag-glass-pill-hover);
+  --ag-card-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
   box-shadow: var(--ag-card-shadow);
+}
+
+/* Automations Callout & Remote Chat Setup Cards */
+html[data-ag-grad-active="on"] [data-testid="remote-automation-oauth-consent-callout"] {
+  border-radius: var(--ag-radius-xl, 12px);
+  border-color: var(--card-border);
+  background-color: var(--ag-wp-card, var(--card));
+  background-image: var(--ag-glass-panel);
+  box-shadow: var(--ag-glass-rim), var(--ag-shadow-sm);
+}
+
+html[data-ag-grad-active="on"] [data-testid="remote-automation-chat-card"] {
+  border-radius: var(--ag-radius-xl, 12px);
+  border-color: var(--ag-accent-border);
+  background-color: var(--ag-wp-card, var(--card));
+  background-image: var(--ag-glass-panel);
+  box-shadow: var(--ag-glass-rim), 0 0 0 1px var(--ag-accent-soft), var(--ag-shadow-sm);
+}
+
+/* Unified Prism Glass Action Buttons in Automations & Plugins (Secondary & Primary) */
+html[data-ag-grad-active="on"] :is([data-testid="sidecars-view"], .agy-spotlight-card, [data-testid="customization-card"]) :is(button, a).agy-button:is(.bg-secondary, .bg-muted) {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-bg);
+  box-shadow: var(--ag-glass-pill-shadow);
+  color: var(--foreground);
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast), transform var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="sidecars-view"], .agy-spotlight-card, [data-testid="customization-card"]) :is(button, a).agy-button:is(.bg-secondary, .bg-muted):not(:disabled):is(:hover, :focus-visible) {
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-lens-rim), var(--ag-glass-lens-shadow);
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="sidecars-view"], .agy-spotlight-card, [data-testid="customization-card"]) :is(button, a).agy-button.bg-primary {
+  border-radius: 999px;
+  background-color: var(--primary, var(--ag-accent));
+  color: var(--primary-foreground, var(--ag-accent-fg, #FFFFFF));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 10px -2px var(--ag-accent-border);
+  transition: filter var(--ag-motion-fast), box-shadow var(--ag-motion-base), transform var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] :is([data-testid="sidecars-view"], .agy-spotlight-card, [data-testid="customization-card"]) :is(button, a).agy-button.bg-primary:not(:disabled):is(:hover, :focus-visible) {
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 14px -2px var(--ag-accent-border);
+}
+
+html[data-ag-grad-active="on"] [data-testid="plugins-create-with-prompt"] {
+  border-radius: 999px;
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="plugins-create-with-prompt"]:not(:disabled):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14));
+  color: var(--foreground);
+}
+
+html[data-ag-grad-active="on"] [data-testid="customization-card"] button.agy-button.agy-button-icon {
+  border-radius: 999px;
+  transition: background-image var(--ag-motion-fast), box-shadow var(--ag-motion-base), color var(--ag-motion-fast);
+}
+
+html[data-ag-grad-active="on"] [data-testid="customization-card"] button.agy-button.agy-button-icon:not(:disabled):is(:hover, :focus-visible) {
+  background-color: transparent;
+  background-image: var(--ag-glass-pill-hover);
+  box-shadow: var(--ag-glass-rim), inset 0 0 0 1px var(--ag-glass-hairline, rgba(99, 102, 241, 0.14));
+  color: var(--foreground);
 }
 
 /* --- 8. Native Floating Dialogs, Menus, Listboxes & Radix Popovers --- */
